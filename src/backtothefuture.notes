@@ -1,0 +1,3114 @@
+B 0x401B ===== ARRANQUE =====
+L 0x401B init INIT: la BIOS salta aqui con el cartucho en 0x4000-0x7FFF; pone la otra mitad en 0x8000 y prepara sonido, VDP y puntos
+C 0x401B sin interrupciones mientras se mueven las ranuras
+C 0x401C la pila, justo debajo de las variables de la BIOS
+C 0x4022 deja en los dos bits bajos la ranura de la pagina 1, la del cartucho
+C 0x4024 de 0 a 3
+C 0x4029 EXPTBL: que ranuras estan expandidas
+C 0x402D el bit 7 dice si esta lo esta
+C 0x402E sin expandir: ya vale
+C 0x4031 guarda ranura y marca
+C 0x4032 SLTTBL, cuatro bytes mas alla: la subranura de cada pagina
+C 0x4037 la de la pagina 1
+C 0x4039 y la junta con la ranura
+L 0x403A pon_la_segunda_mitad Con A = la ranura del cartucho, la pone tambien en 0x8000-0xBFFF
+C 0x403A la pagina 2: ahi estan los dibujos
+C 0x4040 desde 0xF200
+C 0x4046 512 bytes de variables, hasta 0xF3FF
+C 0x4049 a cero
+C 0x404D las tres voces calladas
+C 0x4051 el codigo de "jp"
+C 0x4053 la rutina de cada cuadro
+C 0x4056 H.TIMI: la BIOS pasa por aqui en cada interrupcion
+C 0x4059 "jp 450A"
+C 0x405E CAPS y KANA sin fijar
+C 0x4064 registro 15 del PSG
+C 0x4066 puerto B: mando 1 y luz KANA apagada
+C 0x406B distinto de cero: luz de CAPS apagada
+C 0x4070 los registros del VDP
+C 0x4073 el PSG entero
+C 0x4076 record de salida: 020000
+C 0x4078 0xF22B-0xF22D, dos cifras por byte
+C 0x4085 modo demostracion
+C 0x408A vidas de reserva
+C 0x408F graficos a la VRAM
+C 0x4095 al titulo
+B 0x4098 ===== PARTIDA =====
+B 0x4098 Aqui se llega con el disparador en el titulo o en la demostracion.
+L 0x4098 empieza_partida Pone los puntos a cero, ronda 1 (o la que se elija) y entra en el bucle
+C 0x4098 se llega desde cualquier sitio: la pila, de nuevo
+C 0x409B las voces, a volumen cero
+C 0x409E corta lo que suene
+C 0x40A1 un cuadro para que se entere
+C 0x40A4 y desde ahora arrancan con volumen 15
+C 0x40A7 sin sprites
+C 0x40AE ya no es demostracion
+C 0x40B1 puntos a cero, los tres bytes
+C 0x40BA el primer umbral de vida extra, 10.000
+C 0x40BD ronda 1
+C 0x40BF 0xF2AF es la ronda
+C 0x40C2 con SELECT y arriba-izquierda, a elegir ronda
+L 0x40C5 empieza_juego Comun a la partida y a la demostracion
+C 0x40C8 cuatro vidas de reserva, cinco en total
+C 0x40CD demostracion?
+C 0x40D3 muda
+C 0x40D6 la calle 0 es la de la demostracion
+C 0x40DB umbral 999999: en la demostracion no hay vida extra
+L 0x40E6 sin_objetos
+C 0x40E7 sin zapatilla recien cogida
+C 0x40EA sin zapatillas
+C 0x40ED aun no es la ultima parte
+C 0x40F0 color 12, verde: el chico
+L 0x40F5 empieza_ronda Prepara la calle de la ronda (0xF2AF) desde cero
+C 0x40F5 mira a la derecha
+C 0x40FA cuantas latas y zapatillas van ya en esta ronda
+C 0x4100 y cuantos relojes y monopatines
+C 0x4106 cuatro bytes por ronda
+C 0x410B tabla de rondas
+C 0x410F DE = la lista de tramos
+C 0x4113 color de las lineas impares
+C 0x4115 color de las lineas pares
+C 0x4116 se salta la direccion de vuelta y el 0xFE del principio
+C 0x4119 el primer tramo de la calle
+C 0x411D los dos colores
+C 0x4121 TIME lleno, 13
+C 0x4123 0xF232 es el tiempo
+C 0x4126 marcador y panel de abajo
+C 0x4129 "GET READY PLAYER 1"
+C 0x412C graficos con los colores de la ronda
+C 0x412F donde empieza el jugador
+C 0x4132 mide la calle y apunta las ventanas
+C 0x4135 ninguna ventana abierta
+C 0x4139 pinta los 80 caracteres de calle alrededor del jugador
+C 0x413C y el suelo
+C 0x413F esconde al chico y a la chica
+C 0x4142 los dos regalos escondidos
+L 0x4145 empieza_vida Aqui se vuelve al perder una vida: las ventanas siguen como estaban
+C 0x4145 TIME, otra vez lleno
+C 0x414A cada punto de TIME son 280 vueltas
+C 0x4153 los enemigos, desde el principio de su lista
+C 0x4157 vivo
+C 0x415A en el suelo
+C 0x4163 sin rotulo de premio
+C 0x4166 X = 0x78: siempre en el centro, se mueve la calle
+C 0x4168 Y = 0x85: los pies en la acera
+C 0x416D cuatro pasos por caracter
+C 0x4173 el sonido, en marcha
+C 0x4176 la musica
+B 0x4179 ===== UNA VUELTA DEL JUEGO =====
+L 0x4179 bucle Una vuelta por cuadro: mandos, enemigos, jugador, objetos, ventanas, desplazamiento y pintado
+C 0x4179 todos los sprites fuera
+C 0x417C donde estaba el jugador
+C 0x417F lo miran las ventanas
+C 0x4182 mandos
+C 0x4185 enemigos
+C 0x4188 mueve al jugador
+C 0x418B sus dos sprites
+C 0x418F a partir de aqui se cuentan cuadros
+C 0x4192 el objeto se va con la calle
+C 0x4195 pinta el objeto
+C 0x4198 lo coge?
+C 0x419B icono de las zapatillas
+C 0x419E cuenta atras del monopatin
+C 0x41A1 el chico y la chica
+C 0x41A4 ventanas
+C 0x41A7 rotulo de 1000 o 10000
+C 0x41AA regalos escondidos
+C 0x41B0 muerto, la calle no se mueve
+C 0x41B1 un caracter de calle, si toca
+C 0x41B4 "GAME OVER" en la demostracion
+L 0x41B7 espera_cuadro
+C 0x41BA al menos un cuadro desde 0x418F
+C 0x41BC todavia no
+C 0x41BE los sprites a la VRAM
+C 0x41C1 la calle a la VRAM
+C 0x41C4 quita "GAME OVER" de la copia
+C 0x41C7 ronda acabada?
+C 0x41CA si
+L 0x41CD sigue_jugando
+C 0x41CD TIME
+C 0x41D3 5: la muerte ya ha acabado
+C 0x41D8 STOP para la partida
+B 0x41DE ===== DESPUES DE LA RONDA 9 =====
+L 0x41DE ultima_parte Vuelve a cerrar las ventanas de la calle 9 y esconde en ella a otro personaje, al que hay que llevar a la torre del reloj
+C 0x41DE su retrato
+C 0x41E1 en el sitio del del chico (dibujo 0xDC)
+C 0x41EA sus cuatro dibujos andando
+C 0x41ED en el sitio de los del chico (0x60-0x6F)
+C 0x41F6 todas las ventanas, cerradas
+C 0x41F9 los miles y las centenas de los puntos
+C 0x41FC solo las centenas, de 0 a 9
+C 0x41FE la ventana sale de los puntos: de la 1 a la 10
+C 0x41FF la ficha de esa ventana
+C 0x4202 tipo 2: el que hay que encontrar
+C 0x4204 color 14, gris
+C 0x4209 ultima parte
+C 0x420E enemigos de la ronda 1
+C 0x4214 aun no ha salido
+C 0x4218 y no hay chica
+C 0x421B sigue la misma vida, con el mismo tiempo
+L 0x421E pon_game_over En la demostracion, "GAME OVER" encima de la calle, guardando lo que tapa
+C 0x4222 en una partida, no
+C 0x4223 fila 8, columna 11 de la calle
+C 0x4229 nueve caracteres
+C 0x422E el rotulo
+L 0x423A quita_game_over Devuelve a la copia los nueve caracteres que tapaba
+C 0x423E en una partida, no
+L 0x424B mira_si_acaba Ronda acabada: NC. Hay que llevar juntos al chico y a la chica hasta la puerta del baile
+C 0x424F en la ultima parte es otra cosa
+C 0x4255 2: la chica ya va con el
+C 0x4259 donde esta el chico
+C 0x425C la puerta del baile
+C 0x4261 justo en ella
+C 0x4265 se ve en pantalla?
+C 0x426B y el jugador
+C 0x426E a menos de 72 caracteres del principio de la calle
+C 0x4274 NC si esta cerca
+L 0x4276 mira_si_llega_a_la_torre Lo mismo en la ultima parte
+C 0x4279 2: ya esta en la calle
+C 0x427D el
+C 0x4284 y el jugador, los dos
+L 0x428B esta_en_la_torre CF = 0 si HL cae en los 8 caracteres de la torre
+C 0x428B 0xF2BB, donde empieza el tramo de la torre
+C 0x4292 antes de llegar
+C 0x4294 ocho caracteres
+C 0x429C pasado: CF
+L 0x429E acaba_la_demo Dos segundos de espera y al titulo
+C 0x429E 120 cuadros
+C 0x42A4 disparador
+C 0x42A9 a jugar
+L 0x42B1 calla Corta las tres voces
+C 0x42B2 bit 6: fin de la voz
+C 0x42BE sin musica guardada
+B 0x42C3 ===== RONDA ACABADA =====
+L 0x42C3 ronda_acabada Rotulo, premio del salto, corazones, tiempo que sobra y a la siguiente
+C 0x42C7 en la demostracion no hay recuento
+C 0x42CD la ultima parte: al final
+C 0x42D3 la 9 no tiene recuento: sigue con la ultima parte
+L 0x42D8 espera_vida_extra Si suena la musiquilla de vida extra, la deja acabar
+C 0x42E1 "COMPLETED"
+C 0x42E4 en el aire?
+C 0x42EA lo que se mueve la Y en este cuadro del salto
+C 0x42ED solo cuenta con 0: lo mas alto
+C 0x42F0 el dibujo "3000"
+C 0x42F3 en su sitio, que lo pudo pisar otro rotulo
+C 0x42F6 3.000 puntos
+C 0x4300 encima de la cabeza
+C 0x4306 dibujo 0xB0
+C 0x430D 64 cuadros
+C 0x4313 cambiando de color
+L 0x4320 recuento
+C 0x4320 80 cuadros quieto
+C 0x4328 zapatillas
+C 0x432B y la pareja
+C 0x4331 los corazones
+C 0x4334 su musica
+L 0x4339 espera_musica_corazones
+C 0x4339 los corazones parpadean
+C 0x433C 1: han acabado las voces
+C 0x4342 si ha muerto en ese mismo cuadro, no hay premio por el tiempo
+C 0x4348 TIME que queda
+L 0x434F cuenta_tiempo Cada punto de TIME, 800 puntos
+C 0x4353 uno menos
+C 0x4354 repinta la barra
+C 0x4357 800 puntos
+C 0x4363 el pitido, si no suena la vida extra
+C 0x4367 corta lo guardado de la musiquilla
+C 0x4370 ocho cuadros por punto
+L 0x4374 cuadros_por_punto
+L 0x437C pausa_y_siguiente
+C 0x437C dos segundos
+C 0x4388 vuelve a poner el icono de las zapatillas
+C 0x438B ronda siguiente
+L 0x4392 pon_completed "COMPLETED" en la fila 11
+C 0x4395 el rotulo
+C 0x4398 nueve letras
+L 0x43A7 cambia_dibujo_B0 Copia 32 bytes de HL al dibujo de sprite 0xB0
+C 0x43A7 0x3800 + 0xB0 x 8
+L 0x43B1 corazones Diez corazones alrededor de la pareja: grandes y 10.000 puntos si no queda ventana sin abrir; si no, pequenos y 1.000
+C 0x43B1 cuantas ventanas hay
+C 0x43B5 cuantas se han abierto
+C 0x43B9 corazon grande
+C 0x43BB 10.000
+C 0x43C0 corazon pequeno
+C 0x43C2 1.000
+C 0x43C5 suma el premio
+C 0x43CA las diez posiciones
+C 0x43CE Y y X del chico
+C 0x43D2 anda hacia la derecha?
+C 0x43D9 el centro de la pareja, 16 puntos a un lado
+C 0x43DF diez sprites, desde el 0
+C 0x43E2 Y
+C 0x43E8 X
+C 0x43ED el corazon que toque
+L 0x43FB espera_que_acabe
+L 0x4416 cuadro_de_corazones Un cuadro, con los corazones entre el color 8 y el 9 cada cuatro
+C 0x4417 el contador, entre cuatro
+C 0x441C 8 o 9
+C 0x441E el color del primer sprite
+C 0x4424 los diez
+C 0x442A un cuadro
+L 0x4433 pausa STOP para la partida y STOP la sigue
+C 0x4437 en la demostracion no
+C 0x4438 fila 7 del teclado
+C 0x443D STOP
+C 0x4443 el sonido no avanza
+C 0x4447 y las tres voces a cero
+L 0x4451 pausa_suelta Espera a que suelte
+L 0x445D pausa_pulsa Espera a que vuelva a pulsar
+L 0x4469 pausa_suelta_2 Y a que suelte otra vez
+C 0x4477 sigue el sonido
+L 0x447C cuadro_parado Un cuadro sin mover nada; los sprites de los enemigos siguen rotando
+L 0x448E muerto Una vida menos, o fin de la partida
+C 0x4492 la demostracion vuelve al titulo
+C 0x4498 vidas de reserva
+C 0x4499 una menos
+C 0x449B quedaba alguna
+C 0x449E para la proxima partida
+C 0x44A6 "GAME OVER"
+C 0x44A9 record?
+C 0x44AC no
+C 0x44AE su musica
+C 0x44B1 "YOUR SCORE IS HIGH SCORE !"
+L 0x44B4 espera_musica_record
+L 0x44BA tres_segundos
+C 0x44C1 180 cuadros
+C 0x44C5 y al titulo
+L 0x44C8 apunta_record Si los puntos llegan al record, lo cambia; CF = 1 si no
+C 0x44D2 los tres bytes
+L 0x44DA rotulo_record Lo escribe letra a letra, cinco cuadros cada una
+C 0x44DA fila 9, columna 3
+C 0x44E0 26 caracteres
+C 0x44E8 cinco cuadros
+B 0x450A ===== CADA CUADRO =====
+L 0x450A cada_cuadro H.TIMI: cuenta el cuadro, toca el sonido y desactiva teclas de la BIOS
+C 0x450B 0xF21D, los cuadros que esperan las demas rutinas
+C 0x450F el sonido
+C 0x4512 INTCNT, de la BIOS
+C 0x4517 SCNCNT: la BIOS no repasa el teclado
+C 0x451B MUSICF: ni la musica de PLAY
+C 0x451F quita del estado del VDP el aviso de choque de sprites
+B 0x4522 ===== LA CALLE =====
+B 0x4522 Un anillo de tramos de ancho distinto. En 0xE800 hay 19 filas de 80 caracteres alrededor del jugador; la fila 0 lleva las marcas de principio (FE) y fin (FF) de tramo.
+B 0x4522 A la pantalla van 32 columnas, desde la 24. La columna que cuenta el jugador (0xF220) es la 38.
+L 0x4522 pinta_calle Llena los 80 caracteres poniendo tramos a izquierda y derecha del principio de la calle
+C 0x4522 cuanto asoma el tramo por la izquierda
+C 0x4527 -33: el tramo de la derecha empieza en la columna 23
+C 0x452C el primer tramo de la lista
+C 0x452F hacia la izquierda, desde el primero
+C 0x4533 hacia la derecha, desde el segundo
+L 0x4539 pinta_mas
+C 0x4539 un tramo por la izquierda
+C 0x453D y uno por la derecha
+C 0x4540 CF: ya no cabe mas
+C 0x4546 hasta que no quepa por ninguno de los dos lados
+L 0x4549 borra_marcas La fila 0 a cero
+L 0x4557 pinta_suelo Acera y calzada: un dibujo de seis columnas y cinco filas que se repite
+C 0x455B fila 14
+C 0x4560 80 columnas
+C 0x456E seis columnas distintas
+C 0x4577 por que columna va el extremo derecho
+L 0x457B columna_de_suelo La columna A del suelo, cinco caracteres hacia abajo desde HL
+C 0x457E cinco filas
+C 0x4584 80 mas: la fila siguiente
+L 0x458C donde_columna_suelo DE = 0x459A + 5 x A
+L 0x45B8 donde_empieza El jugador empieza a la derecha del primer tramo; la puerta del baile, tres caracteres antes
+C 0x45BB el primer tramo es siempre el del baile
+C 0x45C2 su ancho
+C 0x45C7 mas 15
+C 0x45CB la columna del jugador en la calle
+C 0x45D1 la puerta: ancho + 12
+L 0x45D5 mide_calle Recorre los tramos: suma los anchos en 0xF224, apunta las ventanas en 0xEE00 y, por tramo, cuantas tiene y donde en 0xEF2C
+C 0x45D6 ninguna ventana
+C 0x45DD columna 0
+C 0x45E0 por tramo: cuantas ventanas y la direccion de la primera
+C 0x45E4 las ventanas
+L 0x45E8 mide_tramo
+C 0x45E9 fin de la lista
+C 0x45ED el tramo 0x12 es la torre del reloj
+C 0x45F1 donde empieza
+C 0x45F9 aqui empiezan las suyas
+C 0x4603 la lista de ventanas va detras del ancho y del dibujo
+C 0x4607 las apunta
+C 0x460A cuantas
+C 0x4616 el ancho del tramo
+C 0x4619 la columna del siguiente
+L 0x4620 cierra_las_listas
+C 0x4620 0x80 cierra la lista de ventanas
+C 0x4624 y 0xFF la de tramos
+C 0x4628 el ancho de la calle
+C 0x462C la mitad
+C 0x4630 para saber por donde esta mas cerca
+L 0x4635 cierra_ventanas Todas cerradas y sin nadie dentro
+C 0x463C hasta el 0x80
+C 0x4641 cerrada y vacia
+C 0x4645 primer dibujo
+L 0x464D busca_tramo DE = la ficha del tramo A
+C 0x464D dos bytes por puntero
+C 0x4651 tabla de tramos
+L 0x4659 apunta_ventanas Las ventanas de un tramo: fila y columna de cada una, hasta 0xFF; D = cuantas
+L 0x465B apunta_una
+C 0x465F vacia
+C 0x4663 la fila
+C 0x4667 la columna dentro del tramo
+C 0x466B y en la calle
+C 0x4672 cerrada
+C 0x467B seis bytes por ventana
+C 0x4684 una mas en la calle
+B 0x48A3 ===== REGALOS ESCONDIDOS =====
+L 0x48A3 prepara_regalos Los dos de la ronda: columna y altura por donde hay que pasar
+C 0x48A9 ocho bytes por ronda
+C 0x48AC la tabla
+C 0x48B3 columna del primero
+C 0x48B9 altura del primero, en filas de ocho puntos
+C 0x48C1 columna del segundo
+C 0x48C7 su altura
+C 0x48CB ninguno ha salido
+C 0x48D1 hay que estar tres vueltas en el sitio
+L 0x492A mira_regalos Si el jugador pasa tres vueltas por el sitio, a las 20 aparece la fruta
+C 0x492E muerto, no
+C 0x492F la Y del jugador
+C 0x4932 en filas de ocho puntos
+C 0x4938 su columna
+C 0x493F 1: ya lo ha encontrado
+C 0x4943 2: ya salio
+C 0x4948 la columna justa?
+C 0x4950 y la altura?
+C 0x4956 una vuelta mas en el sitio
+C 0x4957 hacen falta tres
+C 0x495E 20 vueltas para que salga
+L 0x4965 sale_el_primero
+C 0x4969 todavia no
+C 0x4972 su altura
+C 0x4978 la Y del objeto
+C 0x497E la columna de la izquierda de la pantalla
+C 0x4987 a que distancia esta el sitio
+C 0x498A por ocho: la X
+C 0x4990 las uvas
+C 0x4993 en el dibujo de sprite 0x40
+C 0x499C objeto 4: 3.000 puntos
+C 0x49A0 color 13, magenta
+L 0x49AA mira_el_segundo Igual, con el segundo
+C 0x49AD 1: encontrado
+C 0x49AF cuenta las 20 vueltas
+C 0x49B1 ya salio
+C 0x49B8 la columna justa?
+C 0x49BD y la altura?
+C 0x49C2 hacen falta tres vueltas
+C 0x49C8 20 vueltas para que salga
+L 0x49CE sale_el_segundo
+C 0x49D2 todavia no
+C 0x49E0 la Y del objeto
+C 0x49F5 y la X
+C 0x49F8 la manzana
+C 0x4A08 color 8, rojo
+B 0x4A12 ===== MANDOS =====
+L 0x4A12 lee_mandos Direccion y disparador, o lo que diga la lista de la demostracion
+C 0x4A16 muerto, no
+C 0x4A1B demostracion
+C 0x4A24 en el aire no se cambia de rumbo
+C 0x4A28 BC = 1, 0 o -1: lo que se mueve en cada paso
+L 0x4A2D mandos_demo La demostracion lee su lista, pero un disparo de verdad empieza la partida
+C 0x4A31 a jugar
+C 0x4A37 vueltas que faltan para la orden siguiente
+L 0x4A3A orden_demo Una orden: bits 0-4 cuanto dura, bit 5 derecha, bit 6 izquierda, bit 7 salta
+C 0x4A42 duracion
+C 0x4A48 el salto
+C 0x4A51 7: izquierda
+C 0x4A57 3: derecha
+C 0x4A5B quieto
+L 0x4A5D guarda_direccion_demo
+L 0x4A61 aplica_demo
+C 0x4A6B en el aire no cambia
+B 0x4A77 ===== EL JUGADOR =====
+L 0x4A77 mueve_jugador Anda, salta o muere
+C 0x4A7B esta muriendo
+C 0x4A82 en el aire
+C 0x4A8B quieto
+C 0x4A91 1 se queda en 1 y -1 pasa a 0
+C 0x4A95 ya miraba hacia ahi
+C 0x4A97 ahora mira al otro lado
+C 0x4A9A escribe en 0x0003, que es la ROM de la BIOS: no hace nada
+L 0x4A9D mira_si_salta
+C 0x4AA1 disparador
+L 0x4AA3 anda Cuatro pasos por caracter (uno con el monopatin); al completar uno, la calle se mueve
+C 0x4AA4 la calle, quieta de momento
+C 0x4AA7 pasos por caracter
+C 0x4AAE un paso
+C 0x4AB1 aun dentro del caracter
+C 0x4AB4 -1 o 1: a donde se mueve la calle
+C 0x4AB8 no se ha movido
+C 0x4ABD una columna
+C 0x4ABF la calle es un anillo
+C 0x4AC7 sigue dentro
+C 0x4AC9 por la derecha vuelve a 0
+C 0x4AD1 por la izquierda, a la ultima
+L 0x4AD5 apunta_columna
+C 0x4ADB hacia la derecha empieza en 0
+C 0x4ADF y hacia la izquierda, en el ultimo paso
+L 0x4AE3 apunta_paso
+L 0x4AE6 elige_dibujo
+C 0x4AEA en el aire, otro
+C 0x4AEF andando
+C 0x4AF3 quieto
+L 0x4AF7 dibujo_del_salto
+L 0x4AFB empieza_salto El salto normal, o el alto si se lleva zapatilla y se pulsa arriba
+C 0x4AFB su sonido
+C 0x4B00 en el aire
+C 0x4B04 la direccion en bits
+C 0x4B08 bit 3: arriba
+C 0x4B0A 33 puntos de alto
+C 0x4B14 zapatillas
+C 0x4B19 73 puntos
+C 0x4B1C el alto da los puntos dobles al pisar
+L 0x4B1E guarda_salto
+L 0x4B26 en_el_aire Sigue el salto y se mueve con el rumbo que llevaba
+L 0x4B30 paso_de_salto Suma a la Y el siguiente valor de la lista; al llegar al suelo, acaba
+C 0x4B34 lo que se mueve: con el bit 7, sube
+C 0x4B3B el suelo
+C 0x4B41 no salta otra vez hasta que suelte el disparador
+C 0x4B45 en el suelo
+C 0x4B48 el dibujo, desde el principio
+L 0x4B52 guarda_y
+C 0x4B57 0x80 cierra la lista
+C 0x4B5B repite el ultimo valor
+L 0x4B5C guarda_paso_de_salto
+L 0x4BA8 dibujo_andando Cambia cada tres vueltas
+C 0x4BAB vueltas con este dibujo
+C 0x4BB6 dos dibujos por lado
+L 0x4BBB pon_dibujo_andando
+C 0x4BBF con el monopatin, otros dos
+C 0x4BC8 el lado, por dos
+C 0x4BCA del 2 en adelante
+L 0x4BD0 dibujo_con_monopatin
+C 0x4BD3 8 o 9: agachado
+L 0x4BD9 dibujo_quieto
+C 0x4BE5 0 o 1
+L 0x4BEB dibujo_en_el_aire
+C 0x4BEE 6 o 7
+L 0x4BF4 pinta_jugador Dos sprites, uno encima de otro: el 0 blanco y el 1 rojo
+C 0x4BF4 X e Y
+C 0x4BF7 el VDP pinta una linea mas abajo
+C 0x4BFE que dibujo
+C 0x4C05 la tabla da los dos numeros de sprite
+C 0x4C0E blanco
+C 0x4C16 rojo
+B 0x4C34 ===== MORIR =====
+L 0x4C34 muere Cinco fases en 0xF293
+C 0x4C35 1: acaba de morir
+C 0x4C39 2: primer bote
+C 0x4C3D 3: segundo bote
+C 0x4C41 4: tumbado
+L 0x4C45 muere_1 Sale despedido hacia atras
+C 0x4C45 su sonido
+C 0x4C49 si sonaba la vida extra, se pierde lo guardado
+C 0x4C4F al lado contrario del que mira
+C 0x4C57 la calle se para
+C 0x4C5A primer bote
+C 0x4C68 dibujo 10 u 11: boca arriba
+C 0x4C70 a la fase siguiente
+C 0x4C75 zapatillas
+C 0x4C7D se pierde una
+L 0x4C7F muere_2 El primer bote
+C 0x4C89 hasta tocar el suelo
+C 0x4C8B calla
+C 0x4C97 golpe
+C 0x4C9A segundo bote, mas bajo
+L 0x4CAA muere_3 El segundo bote
+C 0x4CB4 hasta tocar el suelo
+C 0x4CB5 golpe
+C 0x4CB8 60 vueltas tumbado
+L 0x4CC3 muere_4 Espera y desaparece
+C 0x4CCC todavia no
+C 0x4CCD fuera de la pantalla
+L 0x4CD7 arrastra Al morir se mueve el, no la calle
+B 0x4D2E ===== VENTANAS =====
+B 0x4D2E Seis bytes: +0 quien hay dentro (0 nadie, 2 el chico, 3 la chica) con el bit 6 si ya se abrio y el 5 si se esta abriendo; +1 fila; +2 y +3 columna; +4 dibujo; +5 vueltas que le quedan.
+L 0x4D2E mira_ventanas Repasa las ventanas de los tramos que se ven
+C 0x4D32 muriendo, no
+C 0x4D33 el tramo que asoma por la izquierda
+C 0x4D3B su numero de orden
+C 0x4D3E tres bytes por tramo
+C 0x4D44 el siguiente
+C 0x4D47 seis tramos como mucho
+L 0x4D49 siguiente_tramo
+C 0x4D4C 0: sin ventanas; FF: fin de la lista
+C 0x4D53 vistos los seis
+C 0x4D55 sin ventanas: al siguiente
+C 0x4D58 fin de la lista de tramos
+L 0x4D59 ventanas_del_tramo Desde la primera de este tramo, quince ventanas seguidas
+C 0x4D5F la columna donde estaba el jugador
+C 0x4D62 su Y
+C 0x4D65 entre ocho
+C 0x4D6C las tres filas del marcador
+C 0x4D6F quince
+L 0x4D71 una_ventana
+C 0x4D76 fin
+C 0x4D78 ya abierta?
+C 0x4D7D abriendose?
+C 0x4D82 seis bytes por ventana
+L 0x4D8B la_toca La abre si el jugador pasa por su columna a su altura
+C 0x4D8F la misma columna
+C 0x4D95 la fila de la cabeza
+C 0x4D99 la suya o la siguiente
+C 0x4D9C abierta
+C 0x4DA0 y abriendose
+C 0x4DA4 12 vueltas por dibujo
+C 0x4DA8 primer dibujo
+C 0x4DAF 50 puntos
+C 0x4DB8 una mas
+C 0x4DB9 quien hay
+C 0x4DC6 alguien: musiquilla
+L 0x4DCB abre_vacia
+L 0x4DCE ventana_tocada
+L 0x4DD2 donde_en_la_copia HL = 0xE800 + 80 x (fila + 1) + columna
+C 0x4DD8 por 16
+C 0x4DDD por 80
+L 0x4DE4 abriendo_ventana Cada 12 vueltas, el dibujo siguiente
+C 0x4DE7 aun no
+C 0x4DEF solo se pinta si cae en los 80 caracteres
+C 0x4DF2 18 a la izquierda del jugador
+C 0x4E02 y hasta 37
+C 0x4E0A de la pantalla a la copia
+L 0x4E12 siguiente_dibujo
+C 0x4E18 en el 2 sale quien haya
+C 0x4E1F el 3, abierta del todo
+C 0x4E22 ya no se mueve
+C 0x4E26 y se queda en el 3
+L 0x4E2A sale_alguien El chico (2) o la chica (3) se asoman
+C 0x4E31 vacia
+C 0x4E39 su Y, desde la fila de la ventana
+C 0x4E41 y su columna
+C 0x4E49 la chica
+C 0x4E54 el chico: hacia donde saldra andando
+L 0x4E5E asomado
+C 0x4E5E 1: en la ventana
+C 0x4E61 su Y
+C 0x4E63 su columna
+C 0x4E67 40 vueltas antes de bajar (solo cuenta para el chico)
+L 0x4E6A pinta_ventana Pinta el dibujo +4 de la ventana en la columna DE de la copia
+L 0x4E78 copia_dibujo_ventana Cuatro por tres caracteres
+C 0x4E7D 16 bytes por dibujo
+C 0x4E82 tres filas
+L 0x4E84 copia_fila_ventana
+C 0x4E8B a la fila siguiente
+L 0x4ED4 lee_disparador A = 1 solo cuando se acaba de apretar
+C 0x4ED8 seguia apretado?
+C 0x4EE4 apretado
+L 0x4EE8 guarda_disparador
+L 0x4EEC seguia_apretado No cuenta hasta que se suelte
+L 0x4EF8 lee_direccion BC = -1 izquierda, 1 derecha, 0 nada
+L 0x4EFB direccion_a_paso Lo mismo con A = 0 a 8
+C 0x4F04 izquierda
+C 0x4F0A derecha
+C 0x4F10 ni a un lado ni al otro
+L 0x4F14 direccion_en_bits Bit 0 izquierda, 1 derecha, 2 abajo, 3 arriba
+L 0x4F2B cursores_o_mando Los cursores y, si no hay nada, el mando 1
+C 0x4F2B cursores
+C 0x4F32 mando 1
+L 0x4F38 gtstck Guarda los registros
+L 0x4F42 disparador Barra, boton 1 y boton 2 del mando 1
+C 0x4F42 la barra
+C 0x4F49 boton 1
+C 0x4F50 boton 2
+L 0x4F56 compara_hl_de Los indicadores de HL - DE
+B 0x4F5C ===== PUNTOS Y TIEMPO =====
+B 0x4F5C Seis cifras, dos por byte, en 0xF228-0xF22A.
+L 0x4F5C suma_miles Suma DE x 100: D decenas y centenas de millar, E miles
+L 0x4F62 suma_puntos Suma DE (cuatro cifras). En la demostracion no
+C 0x4F66 demostracion
+L 0x4F69 suma_seis_cifras B, D y E
+C 0x4F69 el byte de abajo
+C 0x4F6F en decimal
+C 0x4F71 el de en medio
+C 0x4F77 y el de arriba
+C 0x4F7B pasa de 999.999: se queda ahi
+C 0x4F7E pinta los puntos
+C 0x4F81 llega al umbral de vida?
+C 0x4F84 no
+C 0x4F85 la musiquilla
+C 0x4F8B una vida mas
+C 0x4F8C pinta las vidas
+L 0x4F8F siguiente_umbral Pasa al siguiente valor de la tabla
+C 0x4F95 tres bytes
+L 0x4FC6 primer_umbral
+L 0x4FD0 llega_al_umbral CF = 1 si los puntos no llegan
+C 0x4FD7 99: ya no hay mas
+C 0x4FDC distintos: ya se sabe
+L 0x4FE8 tope_de_puntos 999.999
+L 0x4FF4 baja_tiempo Cada 280 vueltas, un punto menos de TIME; sin ninguno, muere
+C 0x4FF8 muriendo, no
+C 0x4FFC una vuelta menos
+C 0x5003 otras 280
+C 0x500E se acabo
+C 0x5010 un punto menos
+C 0x5011 pinta la barra
+L 0x5015 sin_tiempo
+C 0x5017 a morir
+B 0x501B ===== DESPLAZAMIENTO =====
+L 0x501B mueve_calle Un caracter a un lado, si el jugador ha completado los cuatro pasos
+C 0x501F no toca
+C 0x5022 hacia la derecha
+C 0x5025 sobra: salta igual
+L 0x502A a_la_derecha
+C 0x502D anade un tramo por la derecha si hace falta
+C 0x5030 y por la izquierda
+L 0x5034 a_la_izquierda
+L 0x503E corre_a_la_izquierda Todo un caracter a la izquierda y la columna nueva del suelo
+C 0x5044 sin marca en la columna nueva
+C 0x504C el borde derecho queda uno mas cerca
+C 0x5050 y el izquierdo, uno mas lejos
+L 0x5055 suelo_por_la_derecha
+C 0x5058 la columna siguiente de las seis
+L 0x505E pon_suelo_derecho
+L 0x506A columna_nueva_derecha
+C 0x506D fila 14, columna 79
+L 0x5077 corre_a_la_derecha Lo contrario
+C 0x507D sin marca en la columna nueva
+L 0x508E suelo_por_la_izquierda
+C 0x5095 antes de la 0, la 5
+L 0x5097 pon_suelo_izquierdo
+L 0x50A3 columna_nueva_izquierda
+C 0x50A6 fila 14, columna 0
+L 0x50B0 mira_los_bordes Si se ha ido un tramo entero, lo quita de la cuenta
+L 0x50B7 borde_izquierdo
+C 0x50BA en la columna 0 empieza un tramo: el de antes ya no se ve
+C 0x50BD su ancho
+C 0x50C7 el tramo siguiente
+C 0x50CC fin de la lista: detras va la direccion del primero
+L 0x50D5 guarda_izquierdo
+L 0x50D9 borde_derecho
+C 0x50DC en la columna 79 acaba un tramo
+C 0x50DF su ancho
+C 0x50E9 el tramo anterior
+C 0x50EE el principio de la lista: delante va la direccion del ultimo
+L 0x50F7 guarda_derecho
+L 0x50FB mide_desde_la_izquierda C = caracteres hasta el FF; borra las marcas
+L 0x5100 mide_izq_mas
+C 0x5105 fin del tramo
+L 0x510A mide_desde_la_derecha C = caracteres hasta el FE, hacia atras
+L 0x510F mide_der_mas
+C 0x5114 principio del tramo
+L 0x5119 mueve_copia_izquierda 19 filas de una vez
+C 0x511F 1.519 bytes
+L 0x5125 mueve_copia_derecha Igual, desde el final
+L 0x5131 tramo_por_la_izquierda Pinta otro tramo a la izquierda; CF = 1 si no cabe
+C 0x5134 cuanto asoma, con signo
+C 0x5139 justo o fuera: hace falta otro
+C 0x513E no hace falta
+C 0x513F negativo
+L 0x5141 pinta_por_la_izquierda
+C 0x5141 la columna 23 de la fila 0
+C 0x514B que tramo
+C 0x514C IX = su ficha
+C 0x5150 empieza su ancho mas atras
+C 0x5159 lo pinta
+C 0x5164 su numero de orden
+C 0x516A y sus ventanas
+C 0x5172 ahora asoma mas
+C 0x5178 el anterior de la lista
+C 0x517D principio de la lista
+C 0x5181 la direccion del ultimo
+L 0x5186 guarda_tramo_izquierdo
+C 0x5189 CF = 0: pintado
+L 0x518B tramo_por_la_derecha Lo mismo por el otro lado
+L 0x519B pinta_por_la_derecha
+C 0x519B la columna 56
+C 0x51A4 IX = su ficha
+C 0x51A9 lo pinta
+C 0x51BA y sus ventanas
+C 0x51C2 ahora asoma mas
+C 0x51CD fin de la lista: al primero
+L 0x51D6 guarda_tramo_derecho
+L 0x51DB pinta_tramo El tramo IX con su esquina en HL
+C 0x51DF las marcas de la fila 0
+C 0x51E3 la fila 1
+C 0x51E8 su dibujo
+L 0x51F2 pinta_filas Primero las filas de cielo y luego las suyas
+C 0x51F9 cielo
+C 0x51FC alto del dibujo
+L 0x51FF otra_fila
+L 0x5207 copia_fila Una fila; DE queda en la de abajo
+C 0x5207 su ancho
+C 0x5210 80 mas
+L 0x5218 fila_de_cielo
+C 0x521A 32 espacios
+L 0x5245 pon_marcas FE al principio del tramo y FF al final
+L 0x5249 marcas_en_medio
+L 0x5251 marca_final
+L 0x5254 ficha_del_tramo IX = la ficha del tramo A
+C 0x5258 tabla de tramos
+L 0x5263 ventanas_del_tramo_pintado Pinta las ventanas del tramo que acaba de entrar, abiertas o cerradas
+C 0x5267 tres bytes por tramo
+C 0x526D no tiene
+C 0x526F la direccion de la primera
+L 0x5276 pinta_una_ventana
+C 0x527B la columna 0 de la copia es la del jugador menos 38
+C 0x5289 su sitio en la copia
+C 0x528F la siguiente
+B 0x541F ===== ENEMIGOS =====
+B 0x541F Hasta trece, 13 bytes cada uno desde 0xF100: +0 tipo (40 quitado, 80 fin de la lista), +1 bit 0 saltando, bit 1 volador, bit 2 lleva objeto, +2 Y, +3 X, +5 y +6 lista del salto, +7 espera o fase, +8 velocidad, +10 dibujo, +11 vueltas del dibujo, +12 lado (8 derecha).
+B 0x541F Tipos: 0 el de la gorra, 1 el que salta, 2 el avion, 3 el que tira bolas, 4 la bola, 5 el coche, 6 la nube, 7 el rayo.
+L 0x541F prepara_enemigos Ninguno en la calle y la lista de la ronda desde el principio
+C 0x5423 la de la ronda 1
+C 0x5426 la ultima parte usa esa
+C 0x5428 la ronda
+C 0x542F una lista por ronda
+L 0x5436 enemigos_desde_de
+C 0x543C lista vacia
+C 0x543F los ocho avisos y sus mascaras
+C 0x5468 el primer hueco
+C 0x546E cada ocho vueltas se mira si sale alguien
+C 0x5473 la primera linea de la lista
+C 0x5476 el gorra numero 14 lleva objeto
+C 0x547C sin objeto a la vista
+C 0x547F sin monopatin
+L 0x5483 cuenta_la_lista Cada linea dura sus unidades de 20 vueltas
+C 0x5487 aun no
+C 0x5488 otras 20 vueltas
+C 0x548E la linea dura todavia
+L 0x548F linea_de_enemigos Nueve bytes: cuanto dura y, por cada tipo, cada cuanto sale
+C 0x5494 no es el final
+C 0x5496 un 0: vuelve tres lineas atras y las repite siempre
+L 0x549D pon_linea
+C 0x54A1 la primera mascara
+C 0x54A4 ocho mascaras
+L 0x54A6 copia_mascara
+C 0x54A9 entre ellas van los avisos
+L 0x54B1 enemigos Los mueve con la calle, los hace andar, mira choques y saca nuevos
+C 0x54BC muriendo, la calle no se mueve
+C 0x54BE con la calle
+C 0x54C1 quita los que se han ido
+L 0x54C4 enemigos_por_su_cuenta
+C 0x54C8 pisados en esta vuelta
+C 0x54CB cada uno lo suyo
+C 0x54CE premio por pisar dos o mas a la vez
+C 0x54D8 y saca nuevos
+C 0x54DB sprites
+L 0x54DF premio_por_varios Dos a la vez, 1.000 puntos mas; tres o mas, 10.000
+C 0x54E4 menos de dos
+C 0x54E5 "1000"
+C 0x54E8 1.000
+C 0x54ED "10000"
+C 0x54F0 10.000
+L 0x54F3 da_el_premio
+C 0x5500 el rotulo, 80 vueltas
+L 0x5506 pinta_premio Debajo del jugador, cambiando de color
+C 0x550A no hay
+C 0x5511 se acabo
+L 0x5516 pon_rotulo
+C 0x551D el dibujo 0xB0
+C 0x5522 el color, del contador
+L 0x5529 enemigos_con_la_calle Suma a cada X su velocidad y la del jugador
+C 0x552C vueltas pares e impares
+C 0x5531 -1, 0 o 1
+C 0x5536 1 si va a la derecha
+C 0x553B 8 o 0, como el lado de los enemigos
+C 0x5540 con monopatin la calle va mas deprisa
+L 0x5543 uno_con_la_calle
+C 0x5547 fin de la lista
+C 0x5548 su velocidad
+C 0x554D jugador quieto: su velocidad y ya
+C 0x5550 va hacia el mismo lado que el jugador?
+C 0x5555 si: la mitad
+C 0x555C y solo una vuelta de cada dos
+L 0x5563 van_al_reves
+C 0x5568 de frente: una vuelta su velocidad
+C 0x556A y la otra, el doble
+L 0x556C suma_velocidad
+C 0x556F hacia la izquierda
+C 0x5577 no se ha salido
+L 0x557B resta_velocidad
+C 0x5585 no se ha salido
+L 0x5587 se_sale Por cualquiera de los dos lados desaparece
+L 0x558A siguiente_con_la_calle
+L 0x5592 con_monopatin Los de frente, cuatro puntos mas; los del mismo lado, seis menos
+C 0x5594 jugador quieto
+L 0x5597 uno_con_monopatin
+C 0x55A0 de frente, cuatro mas deprisa
+C 0x55A4 del mismo lado, seis menos
+L 0x55A6 cambia_velocidad
+C 0x55AB iba hacia la izquierda
+L 0x55B1 con_monopatin_derecha
+L 0x55BE con_monopatin_izquierda
+L 0x55C2 con_monopatin_resta
+L 0x55D1 siguiente_con_monopatin
+L 0x55D9 quita_enemigo Lo marca y descuenta
+C 0x55DC hay que apretar la lista
+C 0x55E0 uno menos
+C 0x55E1 volador?
+C 0x55E5 los de la calle
+C 0x55EA los voladores
+L 0x55ED descuenta
+C 0x55EE 40: quitado
+L 0x55F3 aprieta_lista Junta los que quedan
+C 0x55F7 no se ha ido ninguno
+L 0x55FE aprieta_otro
+L 0x5601 mira_hueco
+C 0x5602 fin
+C 0x5606 quitado: no se copia
+L 0x560E copia_enemigo
+L 0x5613 fin_de_la_lista
+C 0x5616 el primer hueco libre
+L 0x561B saca_enemigos Cada ocho vueltas mira las mascaras de la linea y crea los que toquen
+C 0x561F no toca
+C 0x5620 otras ocho
+C 0x5625 el reloj de salidas
+L 0x562D apunta_salidas Un tipo sale cuando todos los bits de su mascara estan a 1 en el reloj
+L 0x5632 una_mascara
+C 0x5637 mascara 0: no sale nunca
+C 0x563A no estan todos
+C 0x563E aviso
+L 0x5641 siguiente_mascara
+L 0x5646 atiende_salidas
+C 0x564D ocho tipos
+L 0x5651 una_salida
+C 0x5653 sin aviso
+C 0x5659 trece como mucho
+L 0x5664 siguiente_salida
+L 0x566A crea_enemigo Entra por el lado al que mira el jugador y va hacia el; el tipo elige rutina
+C 0x566A el hueco libre
+C 0x5672 mira a la izquierda: entra por la izquierda
+C 0x5676 mira a la derecha: entra por la derecha
+L 0x5678 pon_x_de_entrada
+C 0x567B el lado, al reves
+C 0x5682 1 o -1
+C 0x5685 una rutina por tipo
+C 0x568D direccion de vuelta
+C 0x5693 salta a la rutina
+L 0x5694 fin_de_crear
+L 0x56A5 no_crea El rayo no sale solo
+L 0x56A6 crea_gorra Tipo 0
+C 0x56A9 no cabe
+C 0x56AA quita tambien el aviso del que salta
+C 0x56AD cuantos faltan
+C 0x56B2 y despues, uno de cada diez
+C 0x56B4 ese lleva objeto
+L 0x56B9 crea_saltador Tipo 1
+C 0x56C0 salta a las 30 vueltas
+L 0x56C5 quita_dos_avisos
+L 0x56CE crea_lanzador Tipo 3
+C 0x56D2 tira la primera a las 20 vueltas
+C 0x56D6 quita el aviso
+L 0x56DB no_crea_2 La bola no sale sola
+L 0x56DC crea_coche Tipo 5: el doble de rapido
+C 0x56E4 quita el aviso
+L 0x56E9 crea_en_la_calle Lo comun a los que van por el suelo; CF = 1 si ya hay tres
+C 0x56EC tres como mucho
+C 0x56F0 dos puntos por cuadro
+C 0x56F5 su tipo
+C 0x56FC en la acera
+C 0x5704 cinco vueltas por dibujo
+C 0x5708 el lado, por ocho
+L 0x5714 uno_mas_en_la_calle
+L 0x5718 uno_mas
+C 0x571E el hueco siguiente
+C 0x5723 cierra la lista detras
+C 0x572D CF = 0: creado
+L 0x572F uno_mas_volando
+L 0x5735 cabe_otro_volando CF = 1 si ya hay cuatro
+L 0x5742 crea_avion Tipo 2
+C 0x5748 dos puntos por cuadro
+C 0x5750 volador
+C 0x5754 Y = 50
+C 0x576B el lado por 12: tres dibujos hacia cada lado
+C 0x5771 quita el aviso
+L 0x5776 crea_nube Tipo 6
+C 0x577E cuatro puntos por cuadro
+C 0x578A Y = 24
+C 0x579E quita el aviso
+B 0x57A3 ===== CADA ENEMIGO =====
+L 0x57A3 esconde_enemigos Los cinco sprites de la calle, fuera
+L 0x57B5 mueve_enemigos Llama a la rutina de cada tipo
+C 0x57BB donde va el siguiente sprite de la calle
+C 0x57C1 y el de los voladores
+L 0x57C8 mueve_uno
+C 0x57CD 40 o 80: fin
+C 0x57D2 una rutina por tipo
+C 0x57D9 direccion de vuelta
+C 0x57DE Y
+C 0x57E1 X
+C 0x57E4 Z si el jugador esta vivo
+C 0x57E8 salta a la rutina
+L 0x57E9 siguiente_enemigo
+L 0x5801 mueve_gorra Tipo 0: anda recto
+C 0x5801 el jugador ha muerto: solo se pinta
+C 0x5806 70 puntos al pisarlo
+C 0x580C no lo ha pisado
+C 0x580E llevaba objeto?
+C 0x5814 lo suelta
+L 0x5817 pinta_gorra
+C 0x581A azul
+C 0x5822 rojo si lleva objeto
+L 0x5824 pinta_gorra_color
+L 0x5828 mueve_saltador Tipo 1: anda y cada 30 vueltas salta
+C 0x582A cambia de dibujo
+C 0x582D 150 puntos
+C 0x5833 ya esta en el aire
+C 0x583C aun no
+C 0x583E empieza el salto
+C 0x5842 su lista, 0x587F
+L 0x584A sigue_saltando
+L 0x5851 pinta_saltador
+C 0x5854 verde
+L 0x585A salto_del_enemigo
+C 0x585A con el primer dibujo
+C 0x5865 lo que sube o baja
+C 0x5873 fin de la lista
+C 0x5875 no
+C 0x5876 en el suelo
+C 0x587A otras 30 vueltas
+L 0x589C dibujo_lanzador Dibujos desde 0xB4
+L 0x58A0 dibujo_gorra Dibujos desde 0x80
+L 0x58A2 calcula_dibujo D = base + lado + 4 x dibujo
+L 0x58AD mueve_lanzador Tipo 3: va y viene por la pantalla y tira bolas
+C 0x58AF cambia de dibujo
+C 0x58B2 300 puntos
+C 0x58B8 da la vuelta en los bordes
+C 0x58BB tira
+L 0x58BE pinta_lanzador
+C 0x58C1 verde
+L 0x58C7 tira_bola
+C 0x58CB lo acaban de pisar
+C 0x58D0 ya toca
+C 0x58D2 una vuelta menos
+L 0x58D7 crea_bola Sale a su altura y al doble de velocidad
+C 0x58DC si ya hay tres en la calle, no
+C 0x58DD la siguiente, a las 50 vueltas
+C 0x58E1 el hueco libre
+C 0x58E5 tipo 4
+C 0x58ED su altura
+C 0x58F6 al doble que el
+C 0x5902 sale dos pasos por delante
+C 0x590C su lado
+C 0x5918 lo da de alta
+C 0x591D su sonido
+L 0x5921 da_la_vuelta
+C 0x5928 va a la derecha
+C 0x592A X = 50
+L 0x592F tope_derecho
+C 0x592F X = 190
+L 0x5932 cambia_de_lado
+C 0x593D la velocidad, al reves
+L 0x5943 mueve_bola Tipo 4: recta; mata siempre, tambien con el monopatin
+C 0x5945 choca?
+L 0x5948 pinta_bola
+C 0x594A rojo
+L 0x5950 mueve_coche Tipo 5: como la bola
+C 0x5952 choca?
+L 0x5955 pinta_coche
+C 0x595D magenta
+L 0x5963 sprite_de_la_calle Lo apunta en la lista que luego va rotando
+C 0x596C el VDP pinta una linea mas abajo
+L 0x5979 sprite_volador A la lista fija, sprites 7 en adelante
+L 0x598F cambia_dibujo Cada cinco vueltas, el otro dibujo
+C 0x5992 todavia no
+C 0x599A el otro
+L 0x59A1 mueve_nube Tipo 6: pasa por arriba y suelta un rayo
+C 0x59A7 aun no lo ha soltado
+L 0x59AA pinta_nube
+C 0x59AC gris
+L 0x59B2 mueve_rayo Tipo 7: baja cuatro puntos por vuelta
+C 0x59BC el suelo
+C 0x59C1 se acaba
+C 0x59C3 500 puntos si se le salta encima
+L 0x59C9 pinta_rayo
+C 0x59D4 color 10
+C 0x59D6 parpadea cada dos vueltas
+C 0x59DC color 11
+L 0x59DE rayo_a_la_vista
+L 0x59E2 rayo_en_el_suelo
+L 0x59E6 suelta_rayo Cuando esta a la distancia justa para que caiga encima
+C 0x59E9 el centro de la nube
+C 0x59EB aun entrando
+C 0x59EC la distancia al jugador
+L 0x59F3 compara_altura
+C 0x59F6 lo que le falta para bajar
+C 0x59FA mas lejos que alto
+C 0x59FB ya no suelta mas
+C 0x5A04 cuatro voladores como mucho
+C 0x5A05 su sonido
+C 0x5A0C tipo 7
+C 0x5A10 volador
+C 0x5A17 ocho por debajo de la nube
+C 0x5A1F a la misma velocidad
+C 0x5A38 lo da de alta
+L 0x5A3E mueve_avion Tipo 2: pasa recto, se lanza hacia el jugador y vuelve a subir
+C 0x5A40 200 puntos
+C 0x5A49 su fase
+L 0x5A4C pinta_avion
+C 0x5A53 3: como al principio, recto
+L 0x5A55 dibujo_avion
+C 0x5A56 tres dibujos: recto, bajando y subiendo
+C 0x5A5D color 10
+L 0x5A63 rumbo_del_avion
+C 0x5A65 ya se va
+C 0x5A68 0: busca
+C 0x5A6A 1: baja
+L 0x5A6E busca_al_jugador
+C 0x5A71 la distancia al centro
+L 0x5A78 mira_si_baja
+C 0x5A7B lo que le falta para bajar
+C 0x5A7F aun lejos
+C 0x5A80 a por el
+L 0x5A85 avion_baja Dos puntos por vuelta
+C 0x5A90 ocho por encima del jugador
+C 0x5A96 y para arriba
+L 0x5A9B avion_sube
+C 0x5A9E dos puntos menos
+C 0x5AA3 Y = 40
+C 0x5AA6 recto
+L 0x5AAB rota_enemigos Los cuatro sprites de la calle cambian de sitio en cada vuelta, para que si sobran en una linea parpadeen todos
+C 0x5AAF tres posiciones
+L 0x5AB4 copia_rotados
+C 0x5ABA los sprites 3 a 6
+C 0x5ABE sin rotar
+L 0x5AC6 copia_en_dos_trozos
+C 0x5AC7 cuatro bytes por sprite
+C 0x5ACD lo que queda hasta el final
+C 0x5AD3 y luego el principio
+B 0x5ADA ===== CHOQUES =====
+L 0x5ADA choca_o_pisa DE = los puntos que da. CF = 1 si lo ha pisado; si lo toca de otra manera, muere el jugador
+C 0x5ADB se tocan?
+C 0x5AE0 no
+C 0x5AE2 la cabeza del jugador no esta por encima: eso no es pisar
+C 0x5AE8 en el suelo no se pisa a nadie
+C 0x5AED esta subiendo?
+C 0x5AEF subiendo tampoco
+L 0x5AF1 pisado Suma los puntos, dobles si el salto es el de la zapatilla
+C 0x5AF9 salto alto
+C 0x5AFA otra vez los puntos
+C 0x5B00 uno mas en esta vuelta
+C 0x5B01 fuera
+C 0x5B04 su sonido
+L 0x5B09 lo_ha_tocado
+C 0x5B0D con el monopatin, el que se va es el enemigo
+L 0x5B0F mata_al_jugador
+L 0x5B16 se_tocan CF = 1 si el enemigo (L, H) toca al jugador; en el suelo, el jugador es mas estrecho
+C 0x5B19 tres puntos por debajo de la cabeza
+C 0x5B1C diez de alto
+C 0x5B22 cuatro por dentro
+C 0x5B25 ocho de ancho
+C 0x5B2B en el suelo?
+C 0x5B35 entonces solo dos de ancho
+L 0x5B38 rectangulos Contra un enemigo de 16x16
+C 0x5B3A a la derecha del todo
+C 0x5B40 a la izquierda del todo
+C 0x5B43 por debajo
+C 0x5B49 por encima
+L 0x5B4B choca_de_cerca Para bolas y coches: una caja pequena, y el monopatin no salva
+C 0x5B4E cuatro puntos por debajo de la cabeza
+C 0x5B51 cuatro de alto
+C 0x5B54 y dos de ancho
+C 0x5B5B muere, sin mirar el monopatin
+B 0x5B5F ===== OBJETOS =====
+L 0x5B5F suelta_objeto El de la gorra roja deja uno, segun como se le pise
+C 0x5B62 a esa altura
+C 0x5B67 donde estaba el
+L 0x5B6D pon_objeto B que es, D dibujo, C color, E color del borde
+C 0x5B75 el borde es el dibujo siguiente
+C 0x5B86 hay objeto
+L 0x5B8C elige_objeto Depende del salto: con direccion o en vertical, y de frente al enemigo o en su mismo sentido
+C 0x5B8C 0: lata, 1.000 puntos
+C 0x5B8E azul
+C 0x5B90 borde blanco
+C 0x5B98 en el suelo (con monopatin): lata
+C 0x5B99 hacia donde mira el jugador
+C 0x5B9F y hacia donde iba el enemigo
+C 0x5BA2 el mismo
+C 0x5BA8 de frente y moviendose: lata
+C 0x5BA9 de frente y salto vertical: zapatilla
+C 0x5BAE tres por ronda
+C 0x5BB3 1: zapatilla
+C 0x5BB5 roja
+L 0x5BBC en_su_sentido
+C 0x5BC0 moviendose
+C 0x5BC2 en su sentido y salto vertical: reloj
+C 0x5BC7 uno por ronda
+C 0x5BCC 2: reloj
+L 0x5BD5 en_su_sentido_y_moviendose Monopatin
+C 0x5BDA dos por ronda
+C 0x5BDF 3: monopatin
+L 0x5BE8 objeto_con_la_calle
+C 0x5BEC no hay objeto
+C 0x5BF1 la calle no se ha movido
+C 0x5BF7 el jugador va a la derecha
+C 0x5BF9 a la derecha
+C 0x5BFB se ha salido
+L 0x5C01 objeto_a_la_izquierda
+C 0x5C03 se ha salido
+L 0x5C09 objeto_perdido Se ha salido: ese no cuenta para el tope de la ronda
+C 0x5C12 la fruta no lleva cuenta
+C 0x5C1A uno menos
+L 0x5C1C pinta_objeto Dos sprites, que parpadean: ocho vueltas si y ocho no
+C 0x5C28 bit 3 del contador
+C 0x5C2C color 0: no se ve
+L 0x5C2E color_del_objeto
+C 0x5C34 sprites 21 y 22
+C 0x5C46 el dibujo del borde
+L 0x5C54 color_del_borde
+L 0x5C56 coge_objeto
+C 0x5C61 no lo toca
+C 0x5C62 su sonido
+C 0x5C66 ya no esta
+C 0x5C6E fruta
+C 0x5C73 monopatin
+C 0x5C77 lata
+C 0x5C79 zapatilla
+C 0x5C7E reloj: ocho puntos mas de TIME
+C 0x5C80 trece como mucho
+L 0x5C86 pon_tiempo
+C 0x5C8F la barra
+C 0x5C92 2.000 puntos
+L 0x5C99 coge_lata
+C 0x5C99 1.000 puntos
+L 0x5CA0 coge_zapatilla
+C 0x5CA8 una mas
+C 0x5CA9 1.500 puntos
+L 0x5CB0 coge_monopatin
+C 0x5CB5 500 vueltas
+C 0x5CBB un paso por caracter: cuatro veces mas rapido
+C 0x5CC0 2.000 puntos
+L 0x5CC7 coge_fruta
+C 0x5CC7 3.000 puntos
+L 0x5CCE pinta_zapatillas El icono, una "x" y cuantas quedan
+C 0x5CD2 ninguna
+C 0x5CD3 el icono, en el panel de abajo
+C 0x5CDA zapatilla
+C 0x5CDC rojo
+C 0x5CE4 cuantas
+C 0x5CE6 con una, sin cifra
+C 0x5CEB de diez en adelante, "?"
+C 0x5CF4 ocho bytes por cifra, desde el 2
+L 0x5CFE pon_cifra
+C 0x5CFE en el dibujo de sprite 0xAC
+C 0x5D10 blanco
+L 0x5D16 monopatin Descuenta y lo pinta en el panel y bajo los pies
+C 0x5D1A no lleva
+C 0x5D1E una vuelta menos
+C 0x5D26 se acaban
+C 0x5D2A otra vez cuatro pasos por caracter
+L 0x5D2F pinta_monopatin
+C 0x5D30 en el panel
+C 0x5D37 y bajo los pies
+C 0x5D46 las ultimas 63 vueltas parpadean
+L 0x5D51 pon_monopatin
+C 0x5D5C color 10 u 11
+L 0x5D5F pon_monopatin_pies
+B 0x5D63 ===== EL CHICO Y LA CHICA =====
+L 0x5D63 esconde_a_los_dos En que ventanas estan: sale de los puntos que se llevan
+C 0x5D67 cuatro vueltas por dibujo
+C 0x5D6C las dos cifras de arriba
+C 0x5D70 y las de en medio
+C 0x5D78 en la demostracion, como con cero puntos
+L 0x5D7D reparte
+C 0x5D81 el, escondido
+C 0x5D84 y ella
+L 0x5D88 elige_ventanas Resto de dividir entre el numero de ventanas
+C 0x5D8B cuantas hay
+C 0x5D92 las de en medio, mas 7
+C 0x5D98 si coinciden, la siguiente
+L 0x5D9E pon_a_cada_uno
+C 0x5DA2 3: la chica
+C 0x5DA9 2: el chico
+L 0x5DAC donde_ventana HL = 0xEE00 + 6 x A
+L 0x5DB9 resto A = A mod C
+L 0x5DBE pareja Los mueve y los pinta
+C 0x5DC4 baja ella
+C 0x5DC7 el rumbo
+C 0x5DCB a ver si se ven
+L 0x5DD2 baja_el_chico A las 40 vueltas salta de la ventana a la calle
+C 0x5DD9 1: asomado
+C 0x5DDF aun no
+C 0x5DE0 2: en la calle
+C 0x5DE4 Y = 117
+C 0x5DE8 dentro de 40 vueltas mira otra vez donde esta el jugador
+L 0x5DEE baja_la_chica Espera en la ventana a que el chico pase justo por debajo
+C 0x5DF5 1: asomada
+C 0x5DFB el chico, en la calle
+C 0x5E08 aun no ha llegado
+C 0x5E09 baja: desde ahora van juntos
+C 0x5E0D Y = 117
+L 0x5E12 anda_el_chico Un punto por vuelta
+C 0x5E17 no esta en la calle
+C 0x5E1F 1 o -1
+C 0x5E23 de 0 a 7 dentro del caracter
+C 0x5E25 no cambia de caracter
+C 0x5E28 hacia la derecha empieza en 0
+C 0x5E2A hacia la izquierda, en 7
+L 0x5E2C cambia_de_caracter
+C 0x5E3F la calle es un anillo
+L 0x5E4C guarda_chico
+L 0x5E50 decide_rumbo Cada 40 vueltas
+L 0x5E55 mira_al_jugador Va hacia el jugador por el lado mas corto del anillo
+C 0x5E5A el chico
+C 0x5E5D el jugador
+C 0x5E67 la distancia, siempre positiva
+L 0x5E68 distancia
+C 0x5E6F mas de media calle?
+C 0x5E74 a la derecha
+C 0x5E7A el jugador esta a su derecha
+L 0x5E7D por_el_lado_corto
+C 0x5E7E menos de media calle: por ahi
+C 0x5E80 si no, por el otro lado
+L 0x5E81 apunta_rumbo
+C 0x5E84 los dibujos hacia la derecha van 8 mas alla
+L 0x5E8A guarda_rumbo
+L 0x5E91 pinta_pareja
+C 0x5E95 cada cuatro vueltas, el otro dibujo
+L 0x5EA1 donde_se_ve
+C 0x5EA1 sprite 19
+C 0x5EA5 fuera
+C 0x5EAE escondido
+C 0x5EB7 el jugador en los 16 primeros caracteres: la pantalla coge el final de la calle
+C 0x5EC4 y al reves: en los 16 ultimos coge el principio
+L 0x5EE0 cerca_del_principio
+L 0x5EF9 caso_normal
+C 0x5EFC la columna de la izquierda de la pantalla
+C 0x5F05 a cuantos caracteres esta
+L 0x5F07 mira_si_se_ve
+C 0x5F09 lejos
+C 0x5F0F 30 caracteres
+C 0x5F15 por ocho
+C 0x5F1C en la ventana no se mueve
+C 0x5F21 los puntos dentro del caracter
+L 0x5F23 pon_al_chico
+C 0x5F29 su Y
+C 0x5F31 el dibujo
+C 0x5F37 asomado
+C 0x5F42 0x60: andando
+L 0x5F48 color_del_chico
+C 0x5F50 se ve
+L 0x5F53 la_chica
+C 0x5F5B escondida
+C 0x5F66 va con el chico: si el no se ve, ella tampoco
+L 0x5F69 chica_en_la_ventana
+C 0x5F80 lejos
+C 0x5F84 32 caracteres
+L 0x5F7B x_de_la_chica
+L 0x5F88 pon_a_la_chica
+C 0x5F8E asomada
+C 0x5F94 diez puntos detras
+C 0x5F98 por el otro lado
+L 0x5F9A chica_detras
+L 0x5F9C resto_de_la_chica
+C 0x5FB0 asomada: dibujo 0xD8
+C 0x5FBB 0x70: andando
+L 0x5FC1 color_de_la_chica
+C 0x5FC1 magenta
+B 0x5FC6 ===== TITULO Y FINAL =====
+L 0x5FC6 titulo La portada 12 segundos y, si nadie pulsa, la demostracion
+C 0x5FCC los sprites, como al principio
+C 0x5FCF demostracion
+C 0x5FD9 la pinta
+C 0x5FDC 720 cuadros
+L 0x5FDF espera_en_el_titulo
+C 0x5FE3 barra o boton
+C 0x5FE8 a jugar
+C 0x5FF0 la lista de la demostracion, menos uno
+L 0x605E pinta_titulo
+C 0x6061 letras
+C 0x6064 la imagen
+C 0x6067 y sus 384 caracteres
+C 0x606D "BACK TO THE FUTURE"
+C 0x6078 "(c) 1985 UNIVERSAL CITY"
+C 0x6083 "STUDIOS,INC."
+C 0x608E "COMPUTER PROGRAM(c)1985 PONY INC."
+L 0x60D4 firma "(c) M.ICHINOSEKI" en el panel, en el titulo y en la demostracion
+B 0x6103 Los mensajes del final y los premios de cada cosa que queda.
+L 0x6103 final Recuento de vidas y zapatillas, 100.000 puntos si se empezo por la ronda 1, y gracias
+C 0x6103 sin mas vidas extra
+C 0x6114 la musica del final
+C 0x6117 la felicitacion
+C 0x611A las vidas
+C 0x6122 las zapatillas
+C 0x612A empezo en la ronda 1?
+C 0x612E no: sin premio
+C 0x6133 "AND 100000PTS."
+C 0x613B 100.000
+L 0x6146 gracias
+C 0x614E "THANK YOU FORM PONY INC." (con la errata)
+C 0x6159 "AND PROGRAMMER M.I"
+L 0x6161 espera_musica_final
+C 0x616C 255 cuadros mas
+C 0x6171 record, sin rotulo
+C 0x6184 al titulo: no hay otra vuelta
+L 0x61BF premio_zapatillas
+C 0x61C2 "10000 x"
+C 0x61CE ninguna
+C 0x61D7 10.000 cada una
+C 0x61DE el dibujo de la zapatilla
+L 0x61EB premio_vidas
+C 0x61EE "20000 x"
+C 0x61FA ninguna
+C 0x6203 20.000 cada una
+C 0x6206 la cara
+L 0x620B cuenta_uno_a_uno B iconos, cada uno con sus puntos y 20 cuadros
+L 0x620C cuenta_otro
+C 0x6215 sus puntos
+C 0x6218 20 cuadros
+L 0x622B felicitacion Cuatro lineas
+C 0x622E "CONGRATULATIONS !!"
+C 0x6236 220 cuadros
+C 0x623E "YOU COMPLETED ALL ROUNDS"
+C 0x624E "YOU HAVE A SPLENDID TECHNIC"
+C 0x625E "SPECIAL BONUS FOR YOU"
+L 0x62C6 espera_c C cuadros
+L 0x62CA espera_c_mas
+L 0x62D1 espera_parpadeando C cuadros, con "CONGRATULATIONS" entre rojo oscuro y rojo claro
+C 0x62DE cada dos cuadros
+C 0x62E0 color 6
+C 0x62E4 color 9
+L 0x62E6 pinta_color
+C 0x62E6 los colores de los caracteres 0x60 a 0x6F
+B 0x62F6 ===== EL COCHE Y EL RAYO =====
+L 0x62F6 escena_final El coche cruza la pantalla y un rayo cae en la torre
+C 0x62F9 un segundo
+C 0x6304 "COMPLETED"
+C 0x6307 dos segundos
+C 0x630F los nueve dibujos de sprite de la escena
+C 0x6312 desde el 0x14
+C 0x631B siete sprites
+C 0x6326 255 cuadros
+L 0x6328 cuadro_de_la_escena
+C 0x633C al recuento
+L 0x633F mueve_escena
+C 0x6348 la X del coche
+C 0x634E desde 180 parpadea
+C 0x6352 180 justos: cae el rayo
+C 0x6358 200: vuelve la noche
+C 0x635D 216: el coche ya no esta
+L 0x6363 avanza_coche Cuatro puntos por cuadro
+C 0x6366 hasta el borde
+L 0x636C pon_x_del_coche
+C 0x636F la mitad de detras, 16 mas alla
+C 0x6374 y la de delante
+L 0x637A fuego_del_coche Dos dibujos y dos colores
+L 0x6382 color_del_fuego
+C 0x6388 una vez de cada dos
+L 0x6396 pon_fuego
+L 0x639A llamas Cuatro llamas en el suelo, tres dibujos cada una
+C 0x639C color 6
+C 0x63A0 o 9
+L 0x63A2 pon_llamas
+L 0x63A7 una_llama
+C 0x63AC cada cuatro cuadros
+L 0x63B7 dibujo_de_llama
+C 0x63BB del 0x24 al 0x2C
+L 0x63C1 coche_parpadea
+C 0x63C2 todos los colores
+L 0x63CB cae_el_rayo
+C 0x63CB el fuego y las llamas, a la calzada
+C 0x63DC el cielo, claro
+C 0x63DF el trueno
+L 0x63E3 vuelve_la_noche
+L 0x63E7 esconde_coche
+L 0x63F3 cielo_claro Cambia los colores del cielo y del tejado de la torre en los dos tercios
+C 0x63F4 color 11 en las ocho lineas
+C 0x63F7 el caracter 0x20, tercio de arriba
+C 0x6400 y de en medio
+C 0x640C los del tejado de la torre, 0xCF y 0xD0
+L 0x643E cielo_de_noche Lo mismo, con los colores de la ronda 9
+L 0x64A5 sonido_trueno Tres voces
+B 0x6503 ===== SONIDO =====
+B 0x6503 Tres voces de 32 bytes en 0xF001, 0xF021 y 0xF041. Cada pieza es una lista de trozos (0000 y la direccion; FFFF acaba; 8080 y otra direccion, sigue alli). En un trozo, un byte menor de 0x80 es una nota: bits 0-3 cual de las 12, bit 5 con ruido,
+B 0x6503 bit 6 sin duracion detras (usa la de la orden 8A). De 0x80 en adelante son ordenes (0x6EA5).
+L 0x6503 volumen_normal Las voces arrancan con volumen 15
+L 0x6509 volumen_cero Y aqui con 0: la demostracion es muda
+L 0x650E musica_final Tres voces
+L 0x66A8 musica_corazones Dos voces
+L 0x670F sonido_rayo_nube
+L 0x672C sonido_recuento
+L 0x6763 sonido_objeto
+C 0x6765 los sonidos menores no la cortan
+L 0x678A sonido_bola
+L 0x67A7 sonido_ventana
+L 0x67C4 musica_encontrado
+C 0x67C6 los sonidos menores no la cortan
+L 0x67FF musica_record Tres voces
+L 0x6873 sonido_golpe
+L 0x6892 sonido_muerte Dos voces
+L 0x68D2 sonido_pisado
+L 0x68F5 voz_c_si_puede Salvo que suene un objeto o un encuentro
+L 0x68FC sonido_salto
+L 0x68FF voz_c_si_calla Solo si la voz C esta callada
+C 0x6904 suena algo
+L 0x6905 voz_c HL = la pieza
+C 0x690C bit 5: empezar
+L 0x6913 musica_del_juego Dos voces, sin fin
+L 0x6926 musica_vida_extra Guarda la musica que suena, que vuelve cuando acaba la suya
+C 0x692A la copia
+C 0x6934 hay musica guardada
+L 0x6B3C calla_todo_sin_uso Nadie llama aqui
+L 0x6B43 calla_voces Las tres voces como al principio
+L 0x6B51 limpia_voz_a
+C 0x6B55 los 32 bytes de una voz callada
+C 0x6B60 volumen, 15 o 0
+L 0x6B6B limpia_voz_b
+L 0x6B85 limpia_voz_c
+L 0x6BBF limpia_psg Los 15 primeros registros
+C 0x6BC4 quince; la lista solo tiene catorce y el ultimo sale del codigo de detras
+L 0x6BC6 otro_registro
+L 0x6BDE empieza_pieza A desde que voz, C cuantas; HL, DE e IX sus listas
+L 0x6BE7 pieza_voz_a
+C 0x6BEA su lista
+C 0x6BED empezar
+L 0x6BF4 pieza_voz_b
+C 0x6BF7 su lista
+L 0x6C02 pieza_voz_c
+C 0x6C05 su lista
+L 0x6C0F toca Cada cuadro: las tres voces y al PSG
+C 0x6C14 si nadie lo cambia, ya no suena nada
+C 0x6C1D en pausa
+C 0x6C1F voz A
+C 0x6C26 voz B
+C 0x6C2D voz C
+C 0x6C38 la voz C sigue
+C 0x6C3B los sonidos menores ya pueden
+L 0x6C3E toca_y_repone
+C 0x6C45 algo suena
+C 0x6C4A no hay musica guardada
+C 0x6C50 la que sonaba antes de la vida extra
+L 0x6C5C escribe_psg
+C 0x6C5C volumen de A, registro 8
+C 0x6C65 volumen de B
+C 0x6C6E volumen de C
+C 0x6C77 los tres tonos
+C 0x6C93 el mezclador, solo si ha cambiado
+C 0x6C94 bit 0 tono y bit 3 ruido, al reves que en el PSG
+C 0x6C98 los de la voz C
+C 0x6CA1 los de B
+C 0x6CAA y los de A
+C 0x6CAD el puerto B, de salida
+L 0x6CB6 escribe_tono Registro A y el siguiente
+L 0x6CC0 toca_voz IX = la voz
+C 0x6CC5 callada
+C 0x6CC7 algo suena
+C 0x6CCC fin
+C 0x6CD1 empieza la pieza
+C 0x6CD6 nota nueva
+C 0x6CE0 cuadros que le quedan
+C 0x6CE9 se acabo la nota
+L 0x6CF0 pide_nota
+L 0x6CF4 efectos
+C 0x6CF8 ruido corto
+C 0x6CFF el tono se desliza
+C 0x6D02 el volumen
+L 0x6D06 desliza Cada tantos cuadros suma un paso al periodo
+C 0x6D09 todavia no
+C 0x6D16 el paso, con signo
+L 0x6D24 acaba_voz
+C 0x6D28 periodo cero
+C 0x6D30 volumen cero
+C 0x6D3A hay que tocar el mezclador
+L 0x6D3E ruido_corto Solo unos cuadros al principio de la nota
+C 0x6D46 solo tono
+L 0x6D50 empieza_voz La direccion del primer trozo
+C 0x6D54 sin deslizar
+C 0x6D70 pide la primera nota
+L 0x6D75 volumen Sube, baja hasta el nivel sostenido y luego se apaga; 3 es quieto
+C 0x6D7A quieto
+C 0x6D7D 0: sube
+C 0x6D7F 1: baja
+L 0x6D84 volumen_sube
+C 0x6D87 uno mas
+C 0x6D94 15
+C 0x6D97 los cuadros de la fase siguiente
+L 0x6D9A volumen_otra_fase
+L 0x6DA4 volumen_baja
+C 0x6DA8 uno menos
+C 0x6DB4 el nivel sostenido
+C 0x6DC3 a cero: quieto
+L 0x6DC8 volumen_se_apaga
+L 0x6DDA siguiente_nota
+L 0x6DE4 lee_orden_o_nota
+C 0x6DE8 la voz ha acabado
+C 0x6DEC una orden
+C 0x6DEF la nota, de 0 a 15
+C 0x6DF5 la octava que toca
+C 0x6DFF el desafinado
+C 0x6E06 el periodo
+C 0x6E0C la duracion fija
+C 0x6E16 bit 6: usa la fija
+C 0x6E19 lo que dura
+C 0x6E20 por donde va
+C 0x6E35 bit 5: con ruido
+C 0x6E42 tono y ruido
+L 0x6E47 ataque_de_la_nota
+C 0x6E4B volumen cero: muda
+C 0x6E51 hay subida
+C 0x6E53 si no, empieza arriba
+C 0x6E62 y baja
+L 0x6E67 ataque_subiendo
+L 0x6E79 nota_muda
+L 0x6E82 lee_duracion Uno o dos bytes: con el bit 7, el primero es la parte alta
+L 0x6E91 orden Por la tabla 0x6EA5
+C 0x6E92 al volver, sigue leyendo
+L 0x6EBD orden_80_fin_de_trozo Pasa al trozo siguiente de la lista
+L 0x6EC3 mira_la_lista
+C 0x6EC7 no es un trozo
+L 0x6ED4 salto_o_fin
+C 0x6ED6 FF: fin
+C 0x6EDB sigue en otra lista
+L 0x6EDE fin_de_pieza
+L 0x6EE3 orden_82_volumen
+L 0x6EE9 orden_83_octava
+L 0x6EEE pon_octava HL = 0x6F5D + 32 x (octava - 1)
+C 0x6EF7 los periodos
+L 0x6F02 orden_84_octava_mas
+L 0x6F0B orden_85_octava_menos
+L 0x6F14 orden_86_envolvente Subida, bajada, nivel y apagado
+L 0x6F29 orden_87_nada
+L 0x6F2A orden_88_desafina Se suma al periodo
+L 0x6F35 orden_89_desliza Cada cuantos cuadros y cuanto
+L 0x6F45 orden_8A_duracion_fija
+L 0x6F50 orden_8B_desliza_si_o_no
+B 0x705D ===== PANTALLA =====
+L 0x705D prepara_vdp Los ocho registros y los sprites fuera
+L 0x7064 otro_registro_vdp
+L 0x707D sube_sprites Los 24 primeros sprites a la VRAM, de un tiron
+C 0x7086 24
+L 0x7088 sube_uno
+L 0x709B esconde_sprites Y = 0xE0 en los 32
+C 0x70A9 el 23 cierra la lista
+L 0x70A5 esconde_otro
+L 0x70B1 espera_un_cuadro
+L 0x70B5 espera_un_cuadro_mas
+L 0x70BC sube_calle Las 18 filas de 32 caracteres; el bucle va escrito entero para que de tiempo
+C 0x70BC fila 1, columna 24 de la copia
+C 0x70BF fila 3 de la pantalla
+C 0x70C5 18 filas
+C 0x70C7 48 caracteres hasta la siguiente
+L 0x70CA sube_fila
+C 0x7148 la fila siguiente
+L 0x714E pide_escribir_vram DE = a donde; C = el puerto de datos
+C 0x714E la BIOS dice cual es
+C 0x7158 bit 6: escribir
+L 0x715F borra_calle Las 18 filas con el caracter 0xFF
+L 0x716B sube_graficos Sprites, caracteres y colores
+C 0x716E letras y panel: tercio de abajo
+C 0x717A sus colores
+C 0x7186 la calle: tercio de arriba
+C 0x7192 sus colores
+C 0x719E y tercio de en medio
+C 0x71AA sus colores
+L 0x71BD pinta_colores Cambia los colores de la ronda y vuelve a subir la calle
+C 0x71C0 los colores de la ROM
+C 0x71C3 a la RAM, que hace de borrador
+C 0x71CE que caracteres cambian, un bit cada uno
+C 0x71D2 el bit 7
+C 0x71D4 32 bytes: 256 caracteres
+L 0x71D6 ocho_caracteres
+L 0x71D8 un_caracter
+C 0x71DC este no
+C 0x71E0 cuatro parejas de lineas
+L 0x71E2 dos_lineas
+C 0x71E2 el color de las pares
+C 0x71EA el de las impares
+L 0x71F6 siguiente_caracter
+C 0x71F7 ocho lineas mas alla
+C 0x7205 los dibujos, otra vez: las letras los pisaron
+C 0x721D los colores nuevos, tercio de arriba
+C 0x7229 y de en medio
+L 0x7236 cambia_color El 5 y el 7 pasan a ser C, sean fondo o tinta
+C 0x7239 fondo 7
+C 0x723D o 5
+C 0x7248 tinta 7
+C 0x724E ni 7 ni 5: se queda igual
+L 0x724F cambia_tinta
+C 0x7252 C a los cuatro bits de arriba
+L 0x725D cambia_fondo
+L 0x7283 pinta_marcador "SCORE", "HIGH", el logotipo PONYCA, TIME o la firma, y las vidas
+C 0x7283 las tres filas de arriba
+C 0x7289 azul
+C 0x728E las tres de abajo
+C 0x729C "SCORE"
+C 0x72A7 "HIGH"
+C 0x72B3 en una partida, TIME
+C 0x72B5 si no, la firma
+L 0x72BA pon_time
+C 0x72BD "TIME"
+C 0x72C5 la barra
+L 0x72C8 pon_logotipo Tres filas de doce
+L 0x72EA escribe B caracteres de DE a la VRAM HL
+L 0x7324 sube_sprites_rom
+L 0x7331 pinta_puntos Los puntos y el record; si los puntos ganan al record, salen en los dos sitios
+L 0x733C elige_record
+C 0x733C el record
+C 0x7342 la ultima cifra, aunque sea un 0
+C 0x734C los puntos
+L 0x735A seis_cifras Sin los ceros de delante
+L 0x736B dos_cifras
+L 0x7374 una_cifra
+C 0x7376 no es un 0
+C 0x737A ya ha salido alguna
+C 0x737C un cero de delante: en blanco
+L 0x7380 cifra_distinta_de_cero
+L 0x7382 pon_cifra_en_pantalla
+L 0x7387 compara_record CF = 1 si los puntos no llegan al record
+C 0x738F distintos: ya se sabe
+L 0x739A pinta_tiempo La barra de TIME: 13 trozos
+C 0x739E en la demostracion no
+C 0x73A9 trozo lleno
+L 0x73AE tiempo_gastado
+C 0x73B7 trozo vacio
+L 0x73BD repite B veces el caracter A
+L 0x73C6 pinta_vidas Seis como mucho, pegadas a la derecha
+C 0x73CB los seis huecos, vacios
+C 0x73D4 ninguna
+C 0x73D7 seis o menos
+L 0x73DB coloca_vidas
+C 0x73E7 la cara
+L 0x73ED pon_game_over_grande "GAME OVER" en la fila 11
+L 0x7402 presenta_ronda "GET READY PLAYER 1" y "ROUND n", dos segundos
+C 0x7406 en la demostracion no
+C 0x7410 "GET READY PLAYER 1"
+C 0x741B "ROUND"
+C 0x7426 la cifra
+L 0x7432 espera_presentacion
+C 0x7435 120 cuadros
+B 0x7451 ===== ELEGIR RONDA =====
+L 0x7451 elige_ronda Solo si al empezar se aprieta SELECT con arriba-izquierda: de la 1 a la 6
+C 0x7452 se ha empezado en la ronda 1
+C 0x7458 8: arriba e izquierda
+C 0x745A no
+C 0x745B fila 7
+C 0x7460 SELECT
+C 0x7462 no
+L 0x7469 espera_que_suelte
+C 0x746F los rotulos
+C 0x7473 el jugador hace de cursor, mirando a la izquierda
+C 0x7478 agachado, como corre con el monopatin
+L 0x7483 elegida
+C 0x7487 0xF2B6: cuantas rondas se ha saltado
+L 0x7491 menu_de_rondas
+C 0x7494 disparador: esa
+C 0x749C arriba
+C 0x74A2 abajo
+L 0x74A8 mueve_cursor
+C 0x74AD de 0 a 5
+C 0x74B1 por arriba, a la ultima
+C 0x74B4 iba hacia arriba
+C 0x74B6 por abajo, a la primera
+L 0x74B8 pon_ronda
+L 0x74BC pinta_cursor
+C 0x74C0 16 puntos por ronda
+C 0x74C4 desde Y = 59
+C 0x74C7 X = 152
+L 0x74D8 espera_que_suelte_direccion
+L 0x74E0 pinta_menu "ROUND SELECT MODE" y seis "ROUND n"
+C 0x74E3 "ROUND SELECT MODE"
+C 0x74EB fila 8, columna 11
+C 0x74EE seis
+C 0x74F0 la cifra 1
+L 0x74F2 linea_del_menu
+C 0x74FE otra vez "ROUND", del mismo texto
+C 0x7508 dos filas mas abajo
+L 0x7521 pon_letras El juego de letras en los dos tercios de arriba, encima de los dibujos de la calle
+C 0x7524 desde el caracter 0x29
+C 0x752A 120 caracteres
+C 0x753C y sus colores
+L 0x7555 pon_imagen_del_titulo Los 384 caracteres de la imagen y sus colores
+C 0x7558 la imagen
+C 0x755B desde el caracter 0x80 del primer tercio
+C 0x756A tinta 6, roja, en fondo negro
+C 0x757A el caracter 0xFF, negro entero
+L 0x7591 coloca_imagen Los caracteres por orden, doce filas
+C 0x7591 fila 4
+C 0x7597 desde el 0x80
+L 0x7599 coloca_otro
+L 0x7D61 repon_zapatillas El icono, despues del recuento
+D 0x4000 0x4004 cabecera "AB" y la direccion de INIT, 0x401B
+D 0x4004 0x401B t_estornudo Katakana de media anchura, nadie lo lee: "HEKKUSHON ! KAZE HIICHIMATTAZE !" (!Achis! !Me he resfriado!)
+F 0x4004 23
+D 0x439E 0x43A7 r_completed "COMPLETED", con las letras rojas de la calle
+F 0x439E 9
+D 0x4402 0x4416 t_corazones Donde van los diez corazones, (Y, X) desde el chico
+F 0x4402 2
+D 0x44F0 0x450A r_record "YOUR SCORE IS HIGH SCORE !"
+F 0x44F0 26
+D 0x459A 0x45B8 t_suelo Las seis columnas de acera y calzada, cinco caracteres cada una
+F 0x459A 5
+D 0x468A 0x46B2 t_rondas Diez calles (la 0, la de la demostracion): lista de tramos, color de las lineas impares y de las pares
+F 0x468A 4
+D 0x46B2 0x47E5 t_listas Cada lista: la direccion de su ultimo tramo, FE, los tramos, FF y la direccion del primero. Asi la calle da la vuelta por los dos lados
+F 0x46B2 16
+D 0x47E5 0x480D t_tramos Los 20 tramos
+F 0x47E5 w4
+D 0x480D 0x48A3 t_fichas Por tramo: filas de cielo, alto, ancho, dibujo y las ventanas (fila, columna) hasta FF
+F 0x480D 16
+D 0x48DA 0x492A t_regalos Por ronda, dos regalos: columna, fila de ocho puntos y un 0
+F 0x48DA 8
+D 0x4B60 0x4B7B t_salto El salto normal: lo que se mueve la Y en cada vuelta
+F 0x4B60 27
+D 0x4B7B 0x4BA8 t_salto_alto El salto con la zapatilla
+F 0x4B7B 23,22
+D 0x4C1C 0x4C34 t_dibujos_jugador Doce dibujos: numero de sprite blanco y rojo
+F 0x4C1C 2
+D 0x4CE3 0x4D11 t_bote_1 La muerte, primer bote
+F 0x4CE3 23
+D 0x4D11 0x4D2E t_bote_2 Y el segundo
+F 0x4D11 29
+D 0x4E94 0x4ED4 t_ventana Los cuatro dibujos de una ventana, 4x3 caracteres y cuatro de relleno
+F 0x4E94 4
+D 0x4F22 0x4F2B t_direcciones Los bits de cada direccion de GTSTCK, de 0 a 8
+F 0x4F22 9
+D 0x4F9F 0x4FC6 t_umbrales Vida extra a los 10.000, 20.000, 50.000, 100.000 y cada 100.000 hasta 900.000; 999999, nunca
+F 0x4F9F 3
+D 0x5225 0x5245 t_cielo 32 espacios
+F 0x5225 32
+D 0x5299 0x52AD t_enemigos La lista de enemigos de cada ronda; la 0 y la 1, la misma
+F 0x5299 w5
+D 0x52AD 0x52AE cero_suelto Un cero que no lee nadie
+D 0x52AE 0x541F t_listas_enemigos Lineas de nueve bytes: cuanto dura (en 20 vueltas) y la mascara de cada tipo, 0 a 7. Un 0 al principio repite las tres ultimas
+F 0x52AE 9
+D 0x5695 0x56A5 t_crea Una rutina por tipo de enemigo, para crearlo
+F 0x5695 w4
+D 0x57F1 0x5801 t_mueve Y para moverlo
+F 0x57F1 w4
+D 0x587F 0x589C t_salto_enemigo El salto del tipo 1
+F 0x587F 29
+D 0x5FFC 0x605E t_demo Las ordenes de la demostracion: bits 0-4 duracion, 5 derecha, 6 izquierda, 7 salta
+F 0x5FFC 16
+D 0x6097 0x60A9 r_titulo "BACK TO THE FUTURE"
+F 0x6097 18
+D 0x60A9 0x60B5 r_studios "STUDIOS,INC."
+F 0x60A9 12
+D 0x60B5 0x60D4 r_programa "COMPUTER PROGRAM(c)1985 PONY INC."
+F 0x60B5 31
+D 0x60E0 0x60F5 r_universal "(c) 1985 UNIVERSAL CITY"
+F 0x60E0 21
+D 0x60F5 0x6103 r_firma "(c) M.ICHINOSEKI"
+F 0x60F5 14
+D 0x6187 0x619F r_gracias "THANK YOU FORM PONY INC."
+F 0x6187 24
+D 0x619F 0x61B1 r_programador "AND PROGRAMMER M.I"
+F 0x619F 18
+D 0x61B1 0x61BF r_cien_mil "AND 100000PTS."
+F 0x61B1 14
+D 0x61E4 0x61EB r_por_zapatilla "10000 x"
+F 0x61E4 7
+D 0x6224 0x622B r_por_vida "20000 x"
+F 0x6224 7
+D 0x626C 0x627E r_final_1 "CONGRATULATIONS !!"
+F 0x626C 18
+D 0x627E 0x6296 r_final_2 "YOU COMPLETED ALL ROUNDS"
+F 0x627E 24
+D 0x6296 0x62B1 r_final_3 "YOU HAVE A SPLENDID TECHNIC"
+F 0x6296 27
+D 0x62B1 0x62C6 r_final_4 "SPECIAL BONUS FOR YOU"
+F 0x62B1 21
+D 0x6426 0x643E t_cielo_claro Colores con el rayo: el cielo y el tejado de la torre
+F 0x6426 8
+D 0x6471 0x6489 t_cielo_noche Y los de siempre
+F 0x6471 8
+D 0x6489 0x64A5 t_escena Los siete sprites de la escena: Y, X, dibujo y color
+F 0x6489 4
+D 0x64B8 0x6503 s_trueno El trueno: las listas de las tres voces y sus trozos
+F 0x64B8 6,6,6,19
+D 0x6521 0x66A8 s_final La musica del final, tres voces
+F 0x6521 18,18,18,16
+D 0x66B7 0x670F s_corazones La de los corazones, dos voces
+F 0x66B7 6,6,16
+D 0x6716 0x672C s_rayo El rayo de la nube
+F 0x6716 6,16
+D 0x673B 0x6763 s_recuento El pitido de cada punto de TIME, dos voces
+F 0x673B 10,10,8
+D 0x676F 0x678A s_objeto Coger un objeto
+F 0x676F 6,21
+D 0x6791 0x67A7 s_bola Tirar una bola
+F 0x6791 6,16
+D 0x67AE 0x67C4 s_ventana Abrir una ventana vacia
+F 0x67AE 6,16
+D 0x67D0 0x67FF s_encontrado Abrir una ventana con alguien
+F 0x67D0 22,11,7,7
+D 0x6812 0x6873 s_record El record, tres voces
+F 0x6812 10,10,10,16
+D 0x687A 0x6892 s_golpe El golpe de cada bote
+F 0x687A 6,18
+D 0x68A1 0x68D2 s_muerte Morir, dos voces
+F 0x68A1 10,14,16
+D 0x68D9 0x68F5 s_pisado Pisar a un enemigo
+F 0x68D9 6,22
+D 0x6946 0x6981 s_vida La vida extra, dos voces
+F 0x6946 10,10,8,11,20
+D 0x6981 0x6B24 s_juego La musica del juego, dos voces; al acabar (8080) vuelve al segundo trozo
+F 0x6981 4
+D 0x6B24 0x6B3C s_salto El salto
+F 0x6B24 6,18
+D 0x6B9F 0x6BBF t_voz Una voz callada: 32 bytes
+F 0x6B9F 16
+D 0x6BD0 0x6BDE t_psg Los registros 0 a 13 del PSG al arrancar
+F 0x6BD0 14
+D 0x6EA5 0x6EBD t_ordenes_musica Una rutina por orden, de la 0x80 a la 0x8B
+F 0x6EA5 w4
+D 0x6F5D 0x705D t_periodos Ocho octavas de 16 huecos; las notas usan los huecos 1 a 12
+F 0x6F5D w8
+D 0x7075 0x707D t_registros_vdp SCREEN 2, sprites de 16x16 y la pantalla apagada
+F 0x7075 8
+D 0x7263 0x7283 t_que_colores Un bit por caracter: a cuales se les cambia el color
+F 0x7263 8
+D 0x72F3 0x72F8 r_score "SCORE"
+F 0x72F3 5
+D 0x72F8 0x72FC r_high "HIGH"
+F 0x72F8 4
+D 0x72FC 0x7300 r_time "TIME"
+F 0x72FC 4
+D 0x7300 0x7324 r_logotipo El logotipo "PONYCA", tres filas de doce
+F 0x7300 12
+D 0x73F9 0x7402 r_game_over "GAME OVER"
+F 0x73F9 9
+D 0x743A 0x744C r_get_ready "GET READY PLAYER 1"
+F 0x743A 18
+D 0x744C 0x7451 r_round "ROUND"
+F 0x744C 5
+D 0x7510 0x7521 r_round_select "ROUND SELECT MODE"
+F 0x7510 17
+D 0x7D68 0x7FFF relleno_7D68 Relleno: 0x73
+F 0x7D68 32
+D 0x7FFF 0x8000 ultimo_byte 0xFF
+D 0x8000 0x8800 g_letras Los 256 caracteres del tercio de abajo: panel, letras, cifras de las zapatillas (0x8500), y en 0x8560-0x879F siete dibujos de sprite que la ROM guarda ahi
+F 0x8000 8
+D 0x8800 0x9000 g_letras_color Sus colores
+F 0x8800 8
+D 0x9000 0x9800 g_calle Los 256 caracteres de la calle
+F 0x9000 8
+D 0x9800 0xA000 g_calle_color Sus colores, antes de cambiarlos por ronda
+F 0x9800 8
+D 0xA000 0xA800 g_sprites Los 64 sprites
+F 0xA000 32
+D 0xA800 0xB400 g_titulo La imagen del titulo, 384 caracteres sin color
+F 0xA800 8
+D 0xB400 0xC000 relleno_B400 Relleno: 0x69
+F 0xB400 32
+C 0x407B 00, las cifras de en medio
+C 0x4080 y las dos ultimas
+C 0x40D1 es una partida
+C 0x41D5 perder una vida
+C 0x4258 no: sigue la ronda
+C 0x4264 no esta en la puerta
+C 0x426A no se ve
+C 0x427C aun no
+C 0x4283 no esta en la torre
+C 0x4337 el contador del parpadeo
+C 0x43B8 todas?
+C 0x43BE si
+C 0x441A el bit 2
+C 0x443F no la aprieta
+C 0x4459 STOP
+C 0x4465 STOP
+C 0x4471 STOP
+C 0x44CB no hay record
+C 0x4594 la tabla del suelo
+C 0x4640 no quedan
+C 0x465C ya no hay mas
+C 0x494B no: mira el segundo
+C 0x4951 no esta a esa altura
+C 0x49BC a esa altura?
+C 0x4A4F izquierda
+C 0x4A55 derecha
+C 0x4A94 el mismo de antes?
+C 0x4AAF ya son los que tocan?
+C 0x4ACD hacia la derecha?
+C 0x4B0F sin arriba, el normal
+C 0x4B17 sin zapatilla, tambien el normal
+C 0x4B3D no ha llegado
+C 0x4B50 se queda en Y = 0x85
+C 0x4BAD tres vueltas
+C 0x4BAF aun no
+C 0x4C79 no llevaba
+C 0x4D74 el 0x80 del final
+C 0x4D94 no es su columna
+C 0x4D9B ni su altura
+C 0x4DBC quien hay dentro
+C 0x4DC0 nadie
+C 0x4DC4 tampoco
+C 0x4E08 no se ve: no la pinta
+C 0x4E21 aun no
+C 0x4E2D quien hay dentro
+C 0x4E34 nadie
+C 0x4E3E unos puntos mas abajo
+C 0x4E4C es la chica?
+C 0x4F18 la tabla
+C 0x4F31 si hay algo, vale
+C 0x4F48 vale
+C 0x4F4F vale
+C 0x4FC6 desde el primero
+C 0x4FDA sin mas vidas
+C 0x5002 aun no
+C 0x5059 pasa de la quinta?
+C 0x5065 pasa de la quinta?
+C 0x5093 no llega a menos uno
+C 0x50BC no: nada que quitar
+C 0x50C3 menos lo que ocupaba
+C 0x50DE no: nada que quitar
+C 0x50E5 menos lo que ocupaba
+C 0x5137 0: justo en el borde
+C 0x513B negativo: fuera
+C 0x5191 0: justo en el borde
+C 0x5195 negativo: fuera
+C 0x5198 no hace falta otro
+C 0x5199 negativo
+C 0x54E2 dos?
+C 0x5553 no: de frente
+C 0x555A la mitad de las vueltas, quieto
+C 0x5566 la mitad de las vueltas, el doble
+C 0x556D hacia la izquierda?
+C 0x559B no quedan
+C 0x55A2 de frente
+C 0x55A9 hacia la izquierda?
+C 0x55AE cambia de sentido
+C 0x5635 solo sus bits
+C 0x5639 los tiene todos?
+C 0x5674 a la izquierda, X = 0
+C 0x56B1 este no
+C 0x56BC no cabe
+C 0x56D1 no cabe
+C 0x56DF no cabe
+C 0x56EF no cabe
+C 0x573B no cabe
+C 0x5747 no cabe
+C 0x577B no cabe
+C 0x5812 no: se va sin mas
+C 0x5820 azul
+C 0x5828 el jugador ha muerto
+C 0x5837 si
+C 0x58AD el jugador ha muerto
+C 0x58DA tres
+C 0x592C ha llegado
+C 0x5931 aun no
+C 0x5935 el otro lado
+C 0x5943 el jugador ha muerto
+C 0x5950 el jugador ha muerto
+C 0x595A base 0xC8
+C 0x59A1 el jugador ha muerto
+C 0x59B2 el jugador ha muerto
+C 0x59B7 cuatro puntos mas
+C 0x59D1 base 0xD0
+C 0x59EE la distancia, en positivo
+C 0x59F4 desde el suelo
+C 0x59F9 mas lejos que lo que baja?
+C 0x5A3E el jugador ha muerto
+C 0x5A5A base 0x90
+C 0x5A73 la distancia, en positivo
+C 0x5A79 desde el suelo
+C 0x5A88 dos mas
+C 0x5A95 aun no ha bajado bastante
+C 0x5AA5 aun no ha subido bastante
+C 0x5AE1 el jugador esta mas abajo que el?
+C 0x5B0F 1: empieza a morir
+C 0x5B32 por la izquierda, siete por dentro
+C 0x5B3B el ancho del enemigo
+C 0x5B44 el alto del enemigo
+C 0x5B92 el dibujo de la lata
+C 0x5BAC quedan de las tres?
+C 0x5BB7 borde negro
+C 0x5BB9 el dibujo de la zapatilla
+C 0x5BC5 queda el de la ronda?
+C 0x5BCE verde
+C 0x5BD2 el dibujo del reloj
+C 0x5BD8 quedan de las dos?
+C 0x5BE1 amarillo
+C 0x5BE5 el dibujo del monopatin
+C 0x5C01 un caracter a la izquierda
+C 0x5C20 no hay
+C 0x5C5A no hay
+C 0x5C82 no llega al tope
+C 0x5C84 el tope
+C 0x5C89 y las 280 vueltas enteras
+C 0x5CE9 una
+C 0x5CED el "?"
+C 0x5CF0 diez o mas
+C 0x5CFA la cifra "2"
+C 0x5D47 63 o menos
+C 0x5D4B encendidas cuatro vueltas y apagadas otras cuatro
+C 0x5D59 cambia de color cada dos vueltas
+C 0x5D97 la misma?
+C 0x5DBA ya es menor
+C 0x5DDB no esta asomado
+C 0x5DF7 no esta asomada
+C 0x5DFD el aun no ha bajado
+C 0x5E54 aun no
+C 0x5E55 otras 40
+C 0x5E77 a la izquierda
+C 0x5E9C el otro
+C 0x5EBA en los 16 primeros
+C 0x5ECF el chico no esta al principio
+C 0x5EEE el tampoco esta al final
+C 0x5F0D en el borde: no lo pinta
+C 0x5F11 fuera de la pantalla
+C 0x5F5D anda con el chico?
+C 0x5F64 el no se ve
+C 0x5FD4 cinco, pero la demostracion pone otras
+C 0x611D un segundo
+C 0x6125 un segundo
+C 0x6141 un segundo
+C 0x6146 un segundo
+C 0x61CF un segundo
+C 0x61D4 fila 14, columna 18
+C 0x61FB un segundo
+C 0x6200 fila 12, columna 18
+C 0x6246 un segundo
+C 0x6256 un segundo
+C 0x6266 dos segundos
+C 0x636A cuatro puntos
+C 0x637C color 10
+C 0x6380 color 9
+C 0x638E el otro dibujo
+C 0x63AA uno de cada cuatro
+C 0x63B8 el dibujo siguiente
+C 0x63BD aun quedan
+C 0x63E7 por debajo de la pantalla
+C 0x64A5 desde la voz A
+C 0x64A7 tres voces
+C 0x650E desde la voz A
+C 0x6510 tres voces
+C 0x66A8 desde la voz A
+C 0x66AA dos voces
+C 0x672C desde la voz A
+C 0x672E dos voces
+C 0x67FF desde la voz A
+C 0x6801 tres voces
+C 0x6892 desde la voz A
+C 0x6894 dos voces
+C 0x68F9 suena algo que no se corta
+C 0x6902 el bit 7: callada
+C 0x6913 desde la voz A
+C 0x6915 dos voces
+C 0x692D las tres voces enteras
+C 0x6937 desde la voz A
+C 0x6939 dos voces
+C 0x6BDF 0 voz A, 1 voz B, 2 voz C
+C 0x6BF3 solo una
+C 0x6BFB empezar
+C 0x6C01 no hay tercera
+C 0x6C09 empezar
+C 0x6C60 registro 8
+C 0x6C69 registro 9
+C 0x6C72 registro 10
+C 0x6C7A registros 0 y 1
+C 0x6C82 registros 2 y 3
+C 0x6C8A registros 4 y 5
+C 0x6C97 en el PSG, 0 es encendido
+C 0x6CB0 registro 7
+C 0x6CC3 callada?
+C 0x6CCA se acaba?
+C 0x6CCF empieza?
+C 0x6CD4 nota nueva?
+C 0x6CDD la lista se ha acabado
+C 0x6D41 aun dura
+C 0x6D96 aun no llega
+C 0x6DA7 aun no toca
+C 0x6DB7 aun no llega
+C 0x6DC2 se queda para apagarse luego
+C 0x6DCB aun no toca
+C 0x6DD5 aun suena
+C 0x6DEA orden?
+C 0x6E14 con la duracion detras?
+C 0x6E37 sin ruido
+C 0x6E87 dos bytes?
+C 0x6E89 uno
+C 0x6E8A los siete bits de la parte alta
+C 0x6E96 el numero de orden
+C 0x6ED4 80: sigue en otra lista
+C 0x6F57 0: sin deslizar
+C 0x7060 desde el registro 0
+C 0x7062 ocho
+C 0x70A3 fuera de la pantalla
+C 0x70AE sobra: nadie lo usa
+C 0x71DB le toca?
+C 0x7237 el fondo
+C 0x7246 la tinta
+C 0x7250 se queda el fondo
+C 0x725E se queda la tinta
+C 0x7294 negro
+C 0x7344 la cifra
+C 0x7354 la cifra
+C 0x735A aun no ha salido ninguna
+C 0x7378 ha salido alguna?
+C 0x73B4 los gastados
+C 0x73B5 ninguno
+C 0x73D5 mas de seis?
+C 0x73DF huecos a la izquierda
+C 0x749A nada
+C 0x749E una menos
+C 0x74A4 una mas
+C 0x74A6 otra direccion: nada
+C 0x74AF vale
+C 0x74F4 seis columnas mas alla, la cifra
+C 0x7594 384
+D 0x75A5 0x766D g_tramo_00 Dibujo del tramo 0x00: 20 de ancho por 10 de alto
+F 0x75A5 20
+D 0x766D 0x76A5 g_tramo_01 Dibujo del tramo 0x01: 8 de ancho por 12 de alto
+F 0x766D 8
+D 0x76A5 0x76CD g_tramo_02 Dibujo del tramo 0x02: 8 de ancho por 5 de alto
+F 0x76A5 8
+D 0x76CD 0x7725 g_tramo_03 Dibujo del tramo 0x03: 8 de ancho por 11 de alto
+F 0x76CD 8
+D 0x7725 0x77EB g_tramo_04 Dibujo del tramo 0x04: 18 de ancho por 11 de alto
+F 0x7725 18
+D 0x77EB 0x78D5 g_tramo_05 Dibujo del tramo 0x05: 18 de ancho por 13 de alto
+F 0x77EB 18
+D 0x78D5 0x79AD g_tramo_06 Dibujo del tramo 0x06: 18 de ancho por 12 de alto
+F 0x78D5 18
+D 0x79AD 0x7A46 g_tramo_07 Dibujo del tramo 0x07: 17 de ancho por 9 de alto
+F 0x79AD 17
+D 0x7A46 0x7AAE g_tramo_08 Dibujo del tramo 0x08: 8 de ancho por 13 de alto
+F 0x7A46 8
+D 0x7AAE 0x7AED g_tramo_09 Dibujo del tramo 0x09: 9 de ancho por 10 de alto
+F 0x7AAE 9
+D 0x7AED 0x7B08 g_tramo_0A Dibujo del tramo 0x0A: 9 de ancho por 3 de alto
+F 0x7AED 9
+D 0x7B08 0x7B34 g_tramo_0B Dibujo del tramo 0x0B: 11 de ancho por 4 de alto
+F 0x7B08 11
+D 0x7B34 0x7B52 g_tramo_0C Dibujo del tramo 0x0C: 10 de ancho por 3 de alto
+F 0x7B34 10
+D 0x7B52 0x7B61 g_tramo_0D Dibujo del tramo 0x0D: 5 de ancho por 3 de alto
+F 0x7B52 5
+D 0x7B61 0x7B70 g_tramo_0E Dibujo del tramo 0x0E: 5 de ancho por 3 de alto
+F 0x7B61 5
+D 0x7B70 0x7BAF g_tramo_0F Dibujo del tramo 0x0F: 7 de ancho por 12 de alto
+F 0x7B70 7
+D 0x7BAF 0x7BC4 g_tramo_10 Dibujo del tramo 0x10: 7 de ancho por 3 de alto
+F 0x7BAF 7
+D 0x7BC4 0x7BE7 g_tramo_11 Dibujo del tramo 0x11: 7 de ancho por 5 de alto
+F 0x7BC4 7
+D 0x7BE7 0x7C77 g_tramo_12 Dibujo del tramo 0x12: 12 de ancho por 12 de alto
+F 0x7BE7 12
+D 0x7C77 0x7D61 g_tramo_13 Dibujo del tramo 0x13: 18 de ancho por 13 de alto
+F 0x7C77 18
+C 0x4043 la segunda variable
+C 0x4061 KANAST, de la BIOS
+C 0x407D record, cifras de en medio
+C 0x4082 record, las dos ultimas
+C 0x4087 1: es la demostracion
+C 0x408C vidas de reserva
+C 0x40B4 los miles y las centenas
+C 0x40B7 las dos ultimas
+C 0x40CA vidas de reserva
+C 0x40D8 la ronda
+C 0x40DD a cuantos puntos toca vida extra
+C 0x40E0 sus cifras de en medio
+C 0x40E3 sus dos ultimas
+C 0x40F2 color del chico
+C 0x40F7 hacia donde mira: 1 derecha
+C 0x40FD latas en esta ronda
+C 0x4103 la ronda
+C 0x4136 ventanas abiertas
+C 0x4147 TIME
+C 0x414D vueltas que le quedan a este punto de TIME
+C 0x415D 1: salto alto, puntos dobles
+C 0x4160 pasos dados dentro del caracter
+C 0x416A Y del jugador
+C 0x416F pasos por caracter: 4, o 1 con monopatin
+C 0x41AD 0 vivo; de 1 a 5, muriendo
+C 0x41B7 cuadros que han pasado
+C 0x41D0 0 vivo; de 1 a 5, muriendo
+C 0x41E4 32 bytes
+C 0x41F0 128 bytes
+C 0x4206 color del chico
+C 0x420B 1: la ultima parte
+C 0x4211 por donde va la lista de enemigos
+C 0x4215 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x421E 1: es la demostracion
+C 0x4226 lo que tapa "GAME OVER"
+C 0x4231 el sitio de "GAME OVER" en la copia
+C 0x423A 1: es la demostracion
+C 0x423F lo que tapa "GAME OVER"
+C 0x4242 el sitio de "GAME OVER" en la copia
+C 0x424B 1: la ultima parte
+C 0x4252 la chica: 0 escondida, 1 asomada, 2 en la calle
+C 0x4276 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x42B4 estado de la voz A
+C 0x42B7 estado de la voz B
+C 0x42BA estado de la voz C
+C 0x42C3 1: es la demostracion
+C 0x42C9 1: la ultima parte
+C 0x42D0 la ronda
+C 0x42D8 1: suena la vida extra y hay musica guardada
+C 0x42FC Y del jugador
+C 0x4303 sprite 18: "3000"
+C 0x4308 su dibujo
+C 0x4315 su color
+C 0x4350 TIME
+C 0x435D 1: suena la vida extra y hay musica guardada
+C 0x4369 estado guardado de la voz A
+C 0x436C estado guardado de la voz B
+C 0x4392 fila 11, columna 12
+C 0x43AA 32 bytes
+C 0x43DC los 32 sprites en RAM
+C 0x43FB 1: suena la vida extra y hay musica guardada
+C 0x4433 1: es la demostracion
+C 0x444A volumen que suena por la voz B
+C 0x444D volumen que suena por la voz C
+C 0x4480 cuadros que han pasado
+C 0x4483 cuadros que han pasado
+C 0x448E 1: es la demostracion
+C 0x4495 vidas de reserva
+C 0x44B4 1: no suena nada
+C 0x44BB cuadros que han pasado
+C 0x44BE cuadros que han pasado
+C 0x44CC los puntos: seis cifras
+C 0x44CF el record
+C 0x44DD desde r_record
+C 0x4524 cuanto asoma lo pintado por la izquierda
+C 0x4529 donde acaba lo pintado por la derecha
+C 0x4549 la copia de la calle: 19 filas de 80
+C 0x454C la columna siguiente
+C 0x4558 la del borde izquierdo
+C 0x45B8 la lista de tramos de la ronda
+C 0x45D9 la lista de tramos de la ronda
+C 0x45FC la primera, byte alto
+C 0x4635 las ventanas de la calle, seis bytes cada una
+C 0x466C su columna
+C 0x466F su columna, byte alto
+C 0x4676 vueltas de este dibujo
+C 0x4681 cuantas ventanas hay
+C 0x48A3 la ronda
+C 0x48CE el segundo, igual
+C 0x48D3 vueltas que faltan en el sitio del primero
+C 0x48D6 y en el del segundo
+C 0x492A 0 vivo; de 1 a 5, muriendo
+C 0x493C primer regalo: 0 escondido, 1 encontrado, 2 fuera
+C 0x4945 columna del primero
+C 0x494D altura del primero
+C 0x4953 vueltas que faltan en el sitio del primero
+C 0x495B primer regalo: 0 escondido, 1 encontrado, 2 fuera
+C 0x4960 vueltas hasta que salga el primero
+C 0x4965 vueltas hasta que salga el primero
+C 0x496D primer regalo: 0 escondido, 1 encontrado, 2 fuera
+C 0x497B columna del jugador en la calle
+C 0x4983 columna del primero
+C 0x498D X del objeto
+C 0x4996 64 bytes
+C 0x49AA el segundo, igual
+C 0x49B2 columna del segundo
+C 0x49B9 altura del segundo
+C 0x49BE y en el del segundo
+C 0x49C5 el segundo, igual
+C 0x49CA y el segundo
+C 0x49CE y el segundo
+C 0x49D5 el segundo, igual
+C 0x49DA altura del segundo
+C 0x49E3 columna del jugador en la calle
+C 0x49EB columna del segundo
+C 0x49FB VRAM: dibujo de sprite 0x40
+C 0x49FE 64 bytes
+C 0x4A12 0 vivo; de 1 a 5, muriendo
+C 0x4A17 1: es la demostracion
+C 0x4A20 distinto de 0: en el aire
+C 0x4A34 vueltas que dura la orden
+C 0x4A3A por donde va la demostracion
+C 0x4A3E por donde va la demostracion
+C 0x4A44 vueltas que dura la orden
+C 0x4A4B si manda saltar
+C 0x4A5E direccion que manda la demostracion
+C 0x4A61 si manda saltar
+C 0x4A64 1: salta
+C 0x4A67 distinto de 0: en el aire
+C 0x4A6C direccion que manda la demostracion
+C 0x4A72 rumbo: -1, 0 o 1
+C 0x4A77 0 vivo; de 1 a 5, muriendo
+C 0x4A7E distinto de 0: en el aire
+C 0x4A85 rumbo: -1, 0 o 1
+C 0x4A8D hacia donde mira: 1 derecha
+C 0x4A9D 1: salta
+C 0x4AAB pasos dados dentro del caracter
+C 0x4ABA columna del jugador en la calle
+C 0x4AD5 columna del jugador en la calle
+C 0x4AE3 pasos dados dentro del caracter
+C 0x4AE6 distinto de 0: en el aire
+C 0x4B11 cuantas zapatillas lleva
+C 0x4B1E 1: salto alto, puntos dobles
+C 0x4B21 por donde va la lista del salto
+C 0x4B29 rumbo: -1, 0 o 1
+C 0x4B30 por donde va la lista del salto
+C 0x4B37 Y del jugador
+C 0x4B4D vueltas con este dibujo
+C 0x4B52 Y del jugador
+C 0x4B5C por donde va la lista del salto
+C 0x4BA8 vueltas con este dibujo
+C 0x4BB2 que dibujo de los dos de andar
+C 0x4BBB que dibujo de los dos de andar
+C 0x4BC5 hacia donde mira: 1 derecha
+C 0x4BCC numero de dibujo del jugador
+C 0x4BD0 hacia donde mira: 1 derecha
+C 0x4BD5 numero de dibujo del jugador
+C 0x4BDB vueltas con este dibujo
+C 0x4BDF que dibujo de los dos de andar
+C 0x4BE2 hacia donde mira: 1 derecha
+C 0x4BE7 numero de dibujo del jugador
+C 0x4BEB hacia donde mira: 1 derecha
+C 0x4BF0 numero de dibujo del jugador
+C 0x4BF8 los 32 sprites en RAM
+C 0x4BFB Y del sprite 1
+C 0x4C10 dibujo del fuego
+C 0x4C18 dibujo y color del sprite 1
+C 0x4C4C hacia donde mira: 1 derecha
+C 0x4C53 rumbo: -1, 0 o 1
+C 0x4C5D por donde va la lista del salto
+C 0x4C62 distinto de 0: en el aire
+C 0x4C65 hacia donde mira: 1 derecha
+C 0x4C6A numero de dibujo del jugador
+C 0x4C6D 0 vivo; de 1 a 5, muriendo
+C 0x4C72 1: ha cogido una zapatilla (no lo lee nadie)
+C 0x4C7A cuantas zapatillas lleva
+C 0x4C85 distinto de 0: en el aire
+C 0x4C8D estado de la voz A
+C 0x4C90 estado de la voz B
+C 0x4C93 estado de la voz C
+C 0x4C9D por donde va la lista del salto
+C 0x4CA2 distinto de 0: en el aire
+C 0x4CA5 0 vivo; de 1 a 5, muriendo
+C 0x4CB0 distinto de 0: en el aire
+C 0x4CBB vueltas tumbado
+C 0x4CBE 0 vivo; de 1 a 5, muriendo
+C 0x4CC3 vueltas tumbado
+C 0x4CC7 vueltas tumbado
+C 0x4CCF Y del jugador
+C 0x4CD2 0 vivo; de 1 a 5, muriendo
+C 0x4CD7 rumbo: -1, 0 o 1
+C 0x4CDB X del jugador
+C 0x4CDF X del jugador
+C 0x4D2E 0 vivo; de 1 a 5, muriendo
+C 0x4D36 la lista de tramos de la ronda
+C 0x4D71 quien hay y si esta abierta
+C 0x4D8C su columna, byte alto
+C 0x4D91 su columna
+C 0x4D96 su fila
+C 0x4DB5 ventanas abiertas
+C 0x4DDF la copia de la calle: 19 filas de 80
+C 0x4DE4 vueltas de este dibujo
+C 0x4DEB vueltas de este dibujo
+C 0x4DF9 su columna
+C 0x4DFC su columna, byte alto
+C 0x4E15 cual de sus dibujos
+C 0x4E2A quien hay y si esta abierta
+C 0x4E36 su fila
+C 0x4E44 su columna, byte alto
+C 0x4E5B el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x4E6A su fila
+C 0x4E71 cual de sus dibujos
+C 0x4EE8 1: salta
+C 0x4EF3 1: el disparador sigue apretado
+C 0x4EFB direccion del mando, de 0 a 8
+C 0x4F01 la misma, en bits
+C 0x4F15 direccion del mando, de 0 a 8
+C 0x4F62 1: es la demostracion
+C 0x4F88 vidas de reserva
+C 0x4F8F el umbral de vida extra que viene
+C 0x4F92 a cuantos puntos toca vida extra
+C 0x4F9B el umbral de vida extra que viene
+C 0x4FC9 el umbral de vida extra que viene
+C 0x4FD0 a cuantos puntos toca vida extra
+C 0x4FD3 los puntos: seis cifras
+C 0x4FE8 los puntos: seis cifras
+C 0x4FF4 0 vivo; de 1 a 5, muriendo
+C 0x4FF9 vueltas que le quedan a este punto de TIME
+C 0x4FFD vueltas que le quedan a este punto de TIME
+C 0x5006 vueltas que le quedan a este punto de TIME
+C 0x5009 TIME
+C 0x501B a donde se mueve la calle en esta vuelta
+C 0x5041 la marca de la columna 79
+C 0x5049 donde acaba lo pintado por la derecha
+C 0x504D cuanto asoma lo pintado por la izquierda
+C 0x5055 la columna del suelo del borde derecho
+C 0x505E la columna del suelo del borde derecho
+C 0x5061 la del borde izquierdo
+C 0x506A la del borde izquierdo
+C 0x5070 la columna del suelo del borde derecho
+C 0x507A la copia de la calle: 19 filas de 80
+C 0x5082 donde acaba lo pintado por la derecha
+C 0x5086 cuanto asoma lo pintado por la izquierda
+C 0x508E la columna del suelo del borde derecho
+C 0x5097 la columna del suelo del borde derecho
+C 0x509A la del borde izquierdo
+C 0x50A3 la del borde izquierdo
+C 0x50A9 la del borde izquierdo
+C 0x50B7 la copia de la calle: 19 filas de 80
+C 0x50C0 cuanto asoma lo pintado por la izquierda
+C 0x50C4 cuanto asoma lo pintado por la izquierda
+C 0x50D5 el siguiente tramo por la izquierda
+C 0x50D9 la marca de la columna 79
+C 0x50E2 donde acaba lo pintado por la derecha
+C 0x50E6 donde acaba lo pintado por la derecha
+C 0x50F7 el siguiente tramo por la derecha
+C 0x50FB la copia de la calle: 19 filas de 80
+C 0x510A la marca de la columna 79
+C 0x5119 la columna siguiente
+C 0x511C la copia de la calle: 19 filas de 80
+C 0x5125 el penultimo caracter de la copia
+C 0x5128 el ultimo
+C 0x5131 cuanto asoma lo pintado por la izquierda
+C 0x5148 el siguiente tramo por la izquierda
+C 0x515C el siguiente tramo por la izquierda
+C 0x515F la lista de tramos de la ronda
+C 0x516F cuanto asoma lo pintado por la izquierda
+C 0x5175 cuanto asoma lo pintado por la izquierda
+C 0x5186 el siguiente tramo por la izquierda
+C 0x518B donde acaba lo pintado por la derecha
+C 0x51A0 el siguiente tramo por la derecha
+C 0x51AC el siguiente tramo por la derecha
+C 0x51AF la lista de tramos de la ronda
+C 0x51BF donde acaba lo pintado por la derecha
+C 0x51C5 donde acaba lo pintado por la derecha
+C 0x51C8 el siguiente tramo por la derecha
+C 0x51D6 el siguiente tramo por la derecha
+C 0x51DB el ancho del tramo
+C 0x51EB el dibujo, byte alto
+C 0x51F2 filas de cielo
+C 0x5264 por tramo, cuantas ventanas y donde
+C 0x5278 columna del jugador en la calle
+C 0x5282 su columna
+C 0x5285 su columna, byte alto
+C 0x541F 1: la ultima parte
+C 0x5436 por donde va la lista de enemigos
+C 0x5442 la primera mascara
+C 0x544D cuantos vuelan
+C 0x5450 contador de vueltas
+C 0x5453 vueltas de la unidad, 20
+C 0x5456 unidades que le quedan a la linea
+C 0x5459 cuantos enemigos hay
+C 0x545C cuantos van por el suelo
+C 0x545F cuantos vuelan
+C 0x5462 el reloj de salidas
+C 0x5465 de 0 a 2: cuanto rotan los sprites
+C 0x546B el primer hueco libre
+C 0x5470 vueltas hasta la proxima salida
+C 0x5478 cuantos de la gorra faltan para el rojo
+C 0x5483 vueltas de la unidad, 20
+C 0x548A unidades que le quedan a la linea
+C 0x548F por donde va la lista de enemigos
+C 0x549D unidades que le quedan a la linea
+C 0x54AD por donde va la lista de enemigos
+C 0x54B5 1: hay huecos en la lista de enemigos
+C 0x54B8 0 vivo; de 1 a 5, muriendo
+C 0x54C5 1: hay huecos en la lista de enemigos
+C 0x54D4 0 vivo; de 1 a 5, muriendo
+C 0x54DF enemigos pisados en esta vuelta
+C 0x54FD 1: hay rotulo de premio
+C 0x5502 vueltas que le quedan al rotulo
+C 0x5506 1: hay rotulo de premio
+C 0x550B vueltas que le quedan al rotulo
+C 0x5512 1: hay rotulo de premio
+C 0x551A sprite 14: el rotulo de premio
+C 0x551F vueltas que le quedan al rotulo
+C 0x5525 su dibujo y su color
+C 0x5529 contador de vueltas
+C 0x552D la lista de enemigos
+C 0x553C 1: lleval monopatin
+C 0x5543 su tipo
+C 0x5557 contador de vueltas
+C 0x5563 contador de vueltas
+C 0x5571 su X
+C 0x5574 su X
+C 0x557E su X
+C 0x5582 su X
+C 0x5597 su tipo
+C 0x559D su lado: 8, derecha
+C 0x55A6 su velocidad
+C 0x55B1 su X
+C 0x55B4 su X
+C 0x55C5 su X
+C 0x55C9 su X
+C 0x55D9 1: hay huecos en la lista de enemigos
+C 0x55DD cuantos enemigos hay
+C 0x55F3 1: hay huecos en la lista de enemigos
+C 0x55F8 la lista de enemigos
+C 0x55FB la lista de enemigos
+C 0x561B vueltas hasta la proxima salida
+C 0x5622 el reloj de salidas
+C 0x562D la primera mascara
+C 0x5632 el reloj de salidas
+C 0x5646 los avisos de salida
+C 0x564A los avisos de salida
+C 0x5656 cuantos enemigos hay
+C 0x566E hacia donde mira: 1 derecha
+C 0x5678 su X
+C 0x567E su lado: 8, derecha
+C 0x56C5 su aviso
+C 0x56C9 aviso del tipo 1
+C 0x56E0 su velocidad
+C 0x56E9 cuantos van por el suelo
+C 0x56F2 su velocidad
+C 0x56F8 sus marcas
+C 0x5700 cual de sus dibujos
+C 0x570C su lado: 8, derecha
+C 0x5710 su lado: 8, derecha
+C 0x5714 cuantos van por el suelo
+C 0x5718 cuantos enemigos hay
+C 0x5727 el primer hueco libre
+C 0x572F cuantos vuelan
+C 0x5735 cuantos vuelan
+C 0x573C cuantos vuelan
+C 0x574A su velocidad
+C 0x574D su tipo
+C 0x5758 su espera o su fase
+C 0x575C su lado: 8, derecha
+C 0x5760 su lado: 8, derecha
+C 0x5764 su lado: 8, derecha
+C 0x5767 su lado: 8, derecha
+C 0x576E vueltas de este dibujo
+C 0x5780 su velocidad
+C 0x5783 su tipo
+C 0x5786 sus marcas
+C 0x578E su espera o su fase
+C 0x5792 su lado: 8, derecha
+C 0x5796 su lado: 8, derecha
+C 0x579A su lado: 8, derecha
+C 0x57A5 los sprites de la calle, antes de rotar
+C 0x57A8 el segundo
+C 0x57AB el tercero
+C 0x57AE el cuarto
+C 0x57B1 el quinto
+C 0x57B8 los sprites de la calle, antes de rotar
+C 0x57BE sprite 7: el primero de los voladores
+C 0x57C4 la lista de enemigos
+C 0x57C8 su tipo
+C 0x581C sus marcas
+C 0x5839 su espera o su fase
+C 0x5846 su salto, byte alto
+C 0x584A sus marcas
+C 0x585E por donde va su salto
+C 0x5861 su salto, byte alto
+C 0x5868 su Y
+C 0x586C por donde va su salto
+C 0x586F su salto, byte alto
+C 0x58A2 cual de sus dibujos
+C 0x58A7 su lado: 8, derecha
+C 0x58C7 su tipo
+C 0x58CC su espera o su fase
+C 0x58D3 su espera o su fase
+C 0x58D7 cuantos van por el suelo
+C 0x58E9 sus marcas
+C 0x58F0 su Y
+C 0x58F3 su velocidad
+C 0x58F8 su velocidad
+C 0x58FB su X
+C 0x5903 su X
+C 0x5906 cual de sus dibujos
+C 0x5909 cual de sus dibujos
+C 0x590F su lado: 8, derecha
+C 0x5914 el primer hueco libre
+C 0x5921 su lado: 8, derecha
+C 0x5925 su X
+C 0x5932 su lado: 8, derecha
+C 0x5937 su lado: 8, derecha
+C 0x593A su velocidad
+C 0x593F su velocidad
+C 0x5955 su lado: 8, derecha
+C 0x5963 su X
+C 0x5966 donde va el siguiente sprite de la calle
+C 0x5969 su Y
+C 0x5975 donde va el siguiente sprite de la calle
+C 0x5979 su X
+C 0x597C donde va el siguiente volador
+C 0x597F su Y
+C 0x598B donde va el siguiente volador
+C 0x598F vueltas de este dibujo
+C 0x5993 vueltas de este dibujo
+C 0x5997 cual de sus dibujos
+C 0x599C cual de sus dibujos
+C 0x59A3 su espera o su fase
+C 0x59B4 su Y
+C 0x59B9 su Y
+C 0x59BE su Y
+C 0x59C9 cual de sus dibujos
+C 0x59CC su lado: 8, derecha
+C 0x59E6 su X
+C 0x59FF cuantos vuelan
+C 0x5A08 el primer hueco libre
+C 0x5A14 su Y
+C 0x5A19 su Y
+C 0x5A1C su velocidad
+C 0x5A22 su X
+C 0x5A25 su X
+C 0x5A28 cual de sus dibujos
+C 0x5A2C su lado: 8, derecha
+C 0x5A2F su lado: 8, derecha
+C 0x5A34 el primer hueco libre
+C 0x5A46 su espera o su fase
+C 0x5A4C su espera o su fase
+C 0x5A57 vueltas de este dibujo
+C 0x5A6E su X
+C 0x5A85 su Y
+C 0x5A8A su Y
+C 0x5A8D Y del jugador
+C 0x5A92 su Y
+C 0x5A9B su Y
+C 0x5AA0 su Y
+C 0x5AAB de 0 a 2: cuanto rotan los sprites
+C 0x5AB4 de 0 a 2: cuanto rotan los sprites
+C 0x5AB7 los sprites de la calle, antes de rotar
+C 0x5AE4 distinto de 0: en el aire
+C 0x5AEA lo que se mueve en esta vuelta del salto
+C 0x5AF6 1: salto alto, puntos dobles
+C 0x5AFD enemigos pisados en esta vuelta
+C 0x5B09 1: lleval monopatin
+C 0x5B11 0 vivo; de 1 a 5, muriendo
+C 0x5B16 Y del jugador
+C 0x5B1F X del jugador
+C 0x5B28 Y del jugador
+C 0x5B2F X del jugador
+C 0x5B4B Y del jugador
+C 0x5B64 Y del objeto
+C 0x5B6A X del objeto
+C 0x5B6E que objeto es
+C 0x5B72 dibujo del objeto
+C 0x5B77 dibujo del borde
+C 0x5B7B color del borde
+C 0x5B7F color del objeto
+C 0x5B83 contador del parpadeo
+C 0x5B88 1: hay un objeto a la vista
+C 0x5B94 distinto de 0: en el aire
+C 0x5BA4 rumbo: -1, 0 o 1
+C 0x5BB0 zapatillas en esta ronda
+C 0x5BBC rumbo: -1, 0 o 1
+C 0x5BC9 relojes en esta ronda
+C 0x5BD5 monopatines en esta ronda
+C 0x5BDC monopatines en esta ronda
+C 0x5BE8 1: hay un objeto a la vista
+C 0x5BED a donde se mueve la calle en esta vuelta
+C 0x5BF4 X del objeto
+C 0x5BFD X del objeto
+C 0x5C05 X del objeto
+C 0x5C0A 1: hay un objeto a la vista
+C 0x5C0D que objeto es
+C 0x5C16 latas en esta ronda
+C 0x5C1C 1: hay un objeto a la vista
+C 0x5C21 contador del parpadeo
+C 0x5C25 color del objeto
+C 0x5C2E color de esta vuelta
+C 0x5C31 Y del objeto
+C 0x5C3F Y del objeto
+C 0x5C4B color de esta vuelta
+C 0x5C51 color del borde
+C 0x5C56 1: hay un objeto a la vista
+C 0x5C5B Y del objeto
+C 0x5C69 que objeto es
+C 0x5C7B TIME
+C 0x5C86 TIME
+C 0x5C8C vueltas que le quedan a este punto de TIME
+C 0x5CA2 1: ha cogido una zapatilla (no lo lee nadie)
+C 0x5CA5 cuantas zapatillas lleva
+C 0x5CB2 1: lleval monopatin
+C 0x5CB8 vueltas que le quedan al monopatin
+C 0x5CBD pasos por caracter: 4, o 1 con monopatin
+C 0x5CCE cuantas zapatillas lleva
+C 0x5CD7 sprite 15: el icono de la zapatilla
+C 0x5CDE su dibujo y su color
+C 0x5CE1 cuantas zapatillas lleva
+C 0x5D01 8 bytes
+C 0x5D0B sprite 17: cuantas zapatillas
+C 0x5D12 su dibujo y su color
+C 0x5D16 1: lleval monopatin
+C 0x5D1B vueltas que le quedan al monopatin
+C 0x5D1F vueltas que le quedan al monopatin
+C 0x5D27 1: lleval monopatin
+C 0x5D2C pasos por caracter: 4, o 1 con monopatin
+C 0x5D34 sprite 16: el icono del monopatin
+C 0x5D3B sprite 2: el monopatin bajo los pies
+C 0x5D51 su dibujo y su color
+C 0x5D5F dibujo y color del monopatin
+C 0x5D64 que dibujo de los dos de andar
+C 0x5D69 vueltas hasta cambiar de dibujo
+C 0x5D74 1: es la demostracion
+C 0x5D88 cuantas ventanas hay
+C 0x5DB4 las ventanas de la calle, seis bytes cada una
+C 0x5DD2 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x5DD6 como esta
+C 0x5DDC vueltas asomado
+C 0x5DEA vueltas hasta que decida otra vez
+C 0x5DEE la chica: 0 escondida, 1 asomada, 2 en la calle
+C 0x5DF2 como esta
+C 0x5DF8 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x5DFE columna de la chica
+C 0x5E01 columna del chico
+C 0x5E12 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x5E18 rumbo del chico: 1 o -1
+C 0x5E1C puntos dentro del caracter
+C 0x5E20 puntos dentro del caracter
+C 0x5E2C puntos dentro del caracter
+C 0x5E2F columna del chico
+C 0x5E33 columna del chico
+C 0x5E37 ancho de la calle
+C 0x5E48 ancho de la calle
+C 0x5E4C columna del chico
+C 0x5E50 vueltas hasta que decida otra vez
+C 0x5E57 vueltas hasta que decida otra vez
+C 0x5E6B media calle
+C 0x5E8A 8 si el chico va a la derecha
+C 0x5E8D rumbo del chico: 1 o -1
+C 0x5E91 vueltas hasta cambiar de dibujo
+C 0x5E99 que dibujo de los dos de andar
+C 0x5E9E que dibujo de los dos de andar
+C 0x5EA9 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x5EB1 columna del jugador en la calle
+C 0x5EBD ancho de la calle
+C 0x5EC6 columna del chico
+C 0x5ED3 ancho de la calle
+C 0x5ED6 columna del jugador en la calle
+C 0x5EE0 columna del chico
+C 0x5EE7 ancho de la calle
+C 0x5EF0 columna del jugador en la calle
+C 0x5EF9 columna del jugador en la calle
+C 0x5F01 columna del chico
+C 0x5F17 el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x5F1E puntos dentro del caracter
+C 0x5F23 su X
+C 0x5F26 Y del chico
+C 0x5F2C que dibujo de los dos de andar
+C 0x5F32 8 si el chico va a la derecha
+C 0x5F3B el chico: 0 escondido, 1 asomado, 2 en la calle
+C 0x5F45 su dibujo
+C 0x5F48 color del chico
+C 0x5F4B su color
+C 0x5F58 la chica: 0 escondida, 1 asomada, 2 en la calle
+C 0x5F61 la X del chico
+C 0x5F69 columna del jugador en la calle
+C 0x5F73 columna de la chica
+C 0x5F78 columna del chico
+C 0x5F89 la chica: 0 escondida, 1 asomada, 2 en la calle
+C 0x5F90 8 si el chico va a la derecha
+C 0x5F9C su X
+C 0x5F9F Y de la chica
+C 0x5FA2 su Y
+C 0x5FA5 que dibujo de los dos de andar
+C 0x5FAB 8 si el chico va a la derecha
+C 0x5FB4 la chica: 0 escondida, 1 asomada, 2 en la calle
+C 0x5FBE su dibujo
+C 0x5FD1 1: es la demostracion
+C 0x5FD6 vidas de reserva
+C 0x5FF3 por donde va la demostracion
+C 0x606A fila 17, columna 1
+C 0x6070 18 caracteres
+C 0x6075 fila 18, columna 1
+C 0x607B 21 caracteres
+C 0x6080 fila 19, columna 19
+C 0x6086 12 caracteres
+C 0x608B fila 20, columna 1
+C 0x6091 31 caracteres
+C 0x60D4 fila 22, columna 1
+C 0x60D7 desde r_firma
+C 0x60DA 14 caracteres
+C 0x6105 a cuantos puntos toca vida extra
+C 0x6108 sus cifras de en medio
+C 0x610B sus dos ultimas
+C 0x6130 fila 16, columna 9
+C 0x6136 14 caracteres
+C 0x614B fila 18, columna 2
+C 0x6151 24 caracteres
+C 0x6156 fila 19, columna 13
+C 0x615C 18 caracteres
+C 0x6166 1: no suena nada
+C 0x6175 cuantas zapatillas lleva
+C 0x6178 1: ha cogido una zapatilla (no lo lee nadie)
+C 0x61BF fila 14, columna 10
+C 0x61C5 7 caracteres
+C 0x61CA cuantas zapatillas lleva
+C 0x61DA cuantas zapatillas lleva
+C 0x61EB fila 12, columna 10
+C 0x61F1 7 caracteres
+C 0x61F6 vidas de reserva
+C 0x6208 vidas de reserva
+C 0x622B fila 4, columna 7
+C 0x6231 18 caracteres
+C 0x623B fila 6, columna 4
+C 0x6241 24 caracteres
+C 0x624B fila 8, columna 2
+C 0x6251 27 caracteres
+C 0x625B fila 10, columna 6
+C 0x6261 21 caracteres
+C 0x62C7 cuadros que han pasado
+C 0x62CA cuadros que han pasado
+C 0x62D7 contador del parpadeo
+C 0x62DB contador del parpadeo
+C 0x62E9 128 bytes
+C 0x6315 288 bytes
+C 0x631E los 32 sprites en RAM
+C 0x6355 X de la mitad de detras del coche
+C 0x6363 X del fuego del coche
+C 0x636C X del fuego del coche
+C 0x6371 X de la mitad de detras del coche
+C 0x6376 X de la mitad de delante
+C 0x6382 color del sprite 0
+C 0x638B dibujo del fuego
+C 0x6396 dibujo del fuego
+C 0x63A4 sprite 3
+C 0x63C4 color de la mitad de detras
+C 0x63C7 color de la mitad de delante
+C 0x63CD los 32 sprites en RAM
+C 0x63D0 sprite 3
+C 0x63D3 sprite 4
+C 0x63D6 sprite 5
+C 0x63D9 sprite 6
+C 0x63E9 los 32 sprites en RAM
+C 0x63EC Y del sprite 1
+C 0x63EF sprite 2: el monopatin bajo los pies
+C 0x63FA 8 bytes
+C 0x6403 VRAM: colores del caracter 0x20, tercio 2
+C 0x6406 8 bytes
+C 0x640F VRAM: colores del caracter 0xCF, tercio 1
+C 0x6412 16 bytes
+C 0x641B VRAM: colores del caracter 0xCF, tercio 2
+C 0x641E 16 bytes
+C 0x643F desde t_cielo_noche
+C 0x6442 VRAM: colores del caracter 0x20, tercio 1
+C 0x6445 8 bytes
+C 0x644B desde t_cielo_noche
+C 0x644E VRAM: colores del caracter 0x20, tercio 2
+C 0x6451 8 bytes
+C 0x645A VRAM: colores del caracter 0xCF, tercio 1
+C 0x645D 16 bytes
+C 0x6466 VRAM: colores del caracter 0xCF, tercio 2
+C 0x6469 16 bytes
+C 0x64A9 desde s_trueno
+C 0x6505 volumen con que arrancan las voces
+C 0x650A volumen con que arrancan las voces
+C 0x6512 desde s_final
+C 0x66AC desde s_corazones
+C 0x670F desde s_rayo
+C 0x6730 desde s_recuento
+C 0x6768 desde s_objeto
+C 0x678A desde s_bola
+C 0x67A7 desde s_ventana
+C 0x67C9 desde s_encontrado
+C 0x6803 desde s_record
+C 0x6873 desde s_golpe
+C 0x6896 desde s_muerte
+C 0x68D2 desde s_pisado
+C 0x68F5 1: no se corta lo que suena por la voz C
+C 0x68FC desde s_salto
+C 0x68FF estado de la voz C
+C 0x6909 la lista de la voz C
+C 0x690E estado de la voz C
+C 0x6917 desde s_juego
+C 0x6927 1: hay que tocar el mezclador
+C 0x693B desde s_vida
+C 0x6B4D 1: suena la vida extra y hay musica guardada
+C 0x6B58 estado de la voz A
+C 0x6B63 volumen de la voz A
+C 0x6B6F desde t_voz
+C 0x6B72 estado de la voz B
+C 0x6B7A volumen con que arrancan las voces
+C 0x6B7D volumen de la voz B
+C 0x6B89 desde t_voz
+C 0x6B8C estado de la voz C
+C 0x6B94 volumen con que arrancan las voces
+C 0x6B97 volumen de la voz C
+C 0x6BBF desde t_psg
+C 0x6BEF estado de la voz A
+C 0x6BFD estado de la voz B
+C 0x6C0B estado de la voz C
+C 0x6C11 1: hay que tocar el mezclador
+C 0x6C16 1: no suena nada
+C 0x6C19 1: sonido parado
+C 0x6C41 1: no suena nada
+C 0x6C46 1: suena la vida extra y hay musica guardada
+C 0x6C4C 1: suena la vida extra y hay musica guardada
+C 0x6C53 1: hay que tocar el mezclador
+C 0x6C7F periodo de la voz B
+C 0x6C87 periodo de la voz C
+C 0x6C8F 1: hay que tocar el mezclador
+C 0x6C9D tono y ruido de la voz B
+C 0x6CA6 tono y ruido de la voz A
+C 0x6CC0 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6CD9 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6CE5 cuadros de la nota, byte alto
+C 0x6CEB cuadros de la nota, byte alto
+C 0x6CF0 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6CF4 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6CFB estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6D06 cuadros hasta el paso
+C 0x6D0A cuadros entre pasos
+C 0x6D0D cuadros hasta el paso
+C 0x6D10 periodo
+C 0x6D13 periodo, byte alto
+C 0x6D19 el paso, byte alto
+C 0x6D1D periodo
+C 0x6D20 periodo, byte alto
+C 0x6D24 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6D2C periodo, byte alto
+C 0x6D34 tono (1) o tono y ruido (9)
+C 0x6D3E los que quedan de ruido
+C 0x6D42 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6D4C 1: hay que tocar el mezclador
+C 0x6D50 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6D58 la lista de trozos
+C 0x6D5B la lista, byte alto
+C 0x6D64 la lista de trozos
+C 0x6D67 la lista, byte alto
+C 0x6D6A por donde va el trozo
+C 0x6D6D por donde va, byte alto
+C 0x6D75 fase del volumen
+C 0x6D84 los que quedan
+C 0x6D88 volumen que suena
+C 0x6D8B cuadros por paso de esta fase
+C 0x6D8E los que quedan
+C 0x6D91 volumen que suena
+C 0x6D9A cuadros por paso de esta fase
+C 0x6D9D los que quedan
+C 0x6DA0 fase del volumen
+C 0x6DA4 los que quedan
+C 0x6DAB cuadros por paso de esta fase
+C 0x6DAE los que quedan
+C 0x6DB1 volumen que suena
+C 0x6DB8 cuadros por paso al apagarse
+C 0x6DBE volumen que suena
+C 0x6DC8 los que quedan
+C 0x6DCC cuadros por paso de esta fase
+C 0x6DCF los que quedan
+C 0x6DD2 volumen que suena
+C 0x6DD6 fase del volumen
+C 0x6DDA estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6DDE por donde va el trozo
+C 0x6DE1 por donde va, byte alto
+C 0x6DE4 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6DF8 la octava, byte alto
+C 0x6E02 desafinado, byte alto
+C 0x6E09 periodo, byte alto
+C 0x6E0F duracion fija, byte alto
+C 0x6E1C cuadros de la nota, byte alto
+C 0x6E23 por donde va, byte alto
+C 0x6E29 cuadros entre pasos
+C 0x6E2C cuadros hasta el paso
+C 0x6E31 1: hay que tocar el mezclador
+C 0x6E38 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6E3C cuadros de ruido
+C 0x6E3F los que quedan de ruido
+C 0x6E47 volumen de la voz
+C 0x6E4D cuadros por paso al subir
+C 0x6E56 volumen que suena
+C 0x6E59 cuadros por paso al bajar
+C 0x6E5C cuadros por paso de esta fase
+C 0x6E5F los que quedan
+C 0x6E67 volumen que suena
+C 0x6E6B cuadros por paso al subir
+C 0x6E6E cuadros por paso de esta fase
+C 0x6E71 los que quedan
+C 0x6E74 fase del volumen
+C 0x6E79 fase del volumen
+C 0x6E7D volumen que suena
+C 0x6E9C desde t_ordenes_musica
+C 0x6EBD la lista de trozos
+C 0x6EC0 la lista, byte alto
+C 0x6ECD la lista de trozos
+C 0x6ED0 la lista, byte alto
+C 0x6EDE estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6EE4 volumen de la voz
+C 0x6EEB numero de octava
+C 0x6EFB la octava
+C 0x6EFE la octava, byte alto
+C 0x6F02 numero de octava
+C 0x6F05 numero de octava
+C 0x6F0B numero de octava
+C 0x6F0E numero de octava
+C 0x6F15 cuadros por paso al subir
+C 0x6F1A cuadros por paso al bajar
+C 0x6F1F nivel sostenido
+C 0x6F24 cuadros por paso al apagarse
+C 0x6F2B desafinado
+C 0x6F30 desafinado, byte alto
+C 0x6F36 cuadros entre pasos
+C 0x6F3B el paso
+C 0x6F40 el paso, byte alto
+C 0x6F46 duracion fija
+C 0x6F4B duracion fija, byte alto
+C 0x6F52 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x6F58 estado: 7 callada, 6 acaba, 5 empieza, 4 ruido, 3 desliza, 0 nota nueva
+C 0x705D desde t_registros_vdp
+C 0x707D los 32 sprites en RAM
+C 0x709B los 32 sprites en RAM
+C 0x70AB sprite 23
+C 0x70B2 cuadros que han pasado
+C 0x70B5 cuadros que han pasado
+C 0x715F fila 3, columna 0
+C 0x7162 576 bytes
+C 0x7171 VRAM: dibujo del caracter 0x00, tercio 3
+C 0x7174 2048 bytes
+C 0x717D VRAM: colores del caracter 0x00, tercio 3
+C 0x7180 2048 bytes
+C 0x7189 VRAM: dibujo del caracter 0x00, tercio 1
+C 0x718C 2048 bytes
+C 0x7195 VRAM: colores del caracter 0x00, tercio 1
+C 0x7198 2048 bytes
+C 0x71A1 VRAM: dibujo del caracter 0x00, tercio 2
+C 0x71A4 2048 bytes
+C 0x71AD VRAM: colores del caracter 0x00, tercio 2
+C 0x71B0 2048 bytes
+C 0x71CB la copia de la calle: 19 filas de 80
+C 0x71D8 los ocho de este byte
+C 0x7208 VRAM: dibujo del caracter 0x00, tercio 1
+C 0x720B 2048 bytes
+C 0x7211 desde g_calle
+C 0x7214 VRAM: dibujo del caracter 0x00, tercio 2
+C 0x7217 2048 bytes
+C 0x7220 VRAM: colores del caracter 0x00, tercio 1
+C 0x7223 2048 bytes
+C 0x722C VRAM: colores del caracter 0x00, tercio 2
+C 0x722F 2048 bytes
+C 0x7286 96 bytes
+C 0x7291 96 bytes
+C 0x7299 fila 1, columna 1
+C 0x729F 5 caracteres
+C 0x72A4 fila 1, columna 14
+C 0x72AA 4 caracteres
+C 0x72AF 1: es la demostracion
+C 0x72BA fila 22, columna 1
+C 0x72C0 4 caracteres
+C 0x72C8 fila 21, columna 19
+C 0x72CB desde r_logotipo
+C 0x72CE 12 caracteres
+C 0x72D3 fila 22, columna 19
+C 0x72D6 12 caracteres
+C 0x72DB fila 23, columna 19
+C 0x72DE 12 caracteres
+C 0x7324 desde g_sprites
+C 0x7327 VRAM: dibujo de sprite 0x00
+C 0x732A 2048 bytes
+C 0x7334 el record
+C 0x7339 los puntos: seis cifras
+C 0x7349 los puntos: seis cifras
+C 0x7387 el record
+C 0x738A los puntos: seis cifras
+C 0x739A 1: es la demostracion
+C 0x73A2 TIME
+C 0x73AE TIME
+C 0x73C6 fila 1, columna 25
+C 0x73D0 vidas de reserva
+C 0x73E3 fila 1, columna 25
+C 0x73ED fila 11, columna 11
+C 0x73F0 desde r_game_over
+C 0x73F3 9 caracteres
+C 0x7402 1: es la demostracion
+C 0x740D fila 9, columna 7
+C 0x7413 18 caracteres
+C 0x7418 fila 12, columna 13
+C 0x741E 5 caracteres
+C 0x7423 la ronda
+C 0x7428 fila 12, columna 19
+C 0x742F cuadros que han pasado
+C 0x7432 cuadros que han pasado
+C 0x747D la ronda
+C 0x7483 la ronda
+C 0x74A8 la ronda
+C 0x74B9 la ronda
+C 0x74BC la ronda
+C 0x74C9 Y del jugador
+C 0x74E0 fila 5, columna 8
+C 0x74E6 17 caracteres
+C 0x7501 5 caracteres
+C 0x7527 VRAM: dibujo del caracter 0x29, tercio 1
+C 0x7533 VRAM: dibujo del caracter 0x29, tercio 2
+C 0x7536 960 bytes
+C 0x7542 960 bytes
+C 0x7548 VRAM: colores del caracter 0x29, tercio 2
+C 0x754E 960 bytes
+C 0x755E 3072 bytes
+C 0x7564 VRAM: colores del caracter 0x80, tercio 1
+C 0x7567 1016 bytes
+C 0x756F VRAM: colores del caracter 0x00, tercio 2
+C 0x7572 2040 bytes
+C 0x757D 8 bytes
+C 0x7585 VRAM: colores del caracter 0xFF, tercio 2
+C 0x7588 8 bytes
