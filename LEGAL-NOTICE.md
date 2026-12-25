@@ -4,7 +4,7 @@
 
 ## Who owns what
 
-**The game is not ours.** *Back to the Future* is a **Pony Canyon** game (1983) for the MSX. All rights over the game remain with
+**The game is not ours.** *Back to the Future* is a game by **Pony Inc.** and **Universal City Studios** (1985) for the MSX. All rights over the game remain with
 their holders.
 
 **What is ours** are the tools in this repository, the comments in the listing,
